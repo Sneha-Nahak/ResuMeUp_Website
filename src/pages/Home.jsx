@@ -14,7 +14,7 @@ const Home = () => {
         Create a polished, professional resume in minutes. Save, edit, and
         download your resume with ease — no design skills required.
       </p>
-      <Link to={user ? "/dashboard" : "/register"}>Get Started</Link>
+      <Link to={user ? "/dashboard" : "/login"}>Get Started</Link>
     </div>
   );
 };
