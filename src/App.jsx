@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -18,20 +19,54 @@ import PrivacyAndPolicy from "./pages/PrivacyAndPolicy.jsx";
 import TermsOfService from "./pages/TermsOfService";
 
 function App() {
+  useEffect(() => {
+    // Supports both Vite (VITE_*) and Create React App (REACT_APP_*) setups safely
+    const apiUrl =
+      (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) ||
+      (typeof process !== "undefined" && process.env?.REACT_APP_API_URL);
+
+    if (!apiUrl) return;
+
+    const controller = new AbortController();
+
+    fetch(`${apiUrl}/api/health`, {
+      method: "GET",
+      signal: controller.signal,
+    }).catch(() => {
+      // Silently ignore errors so a waking server never triggers console/UI noise
+    });
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <div>
       <Navbar />
-      
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        
+
         {/* Protected Routes */}
-        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute> } />
-        <Route path="/builder" element={<ProtectedRoute> <ResumeBuilder /></ProtectedRoute>} />
-        
-        {/* New Public Routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/builder"
+          element={
+            <ProtectedRoute>
+              <ResumeBuilder />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Public Routes */}
         <Route path="/templates" element={<Templates />} />
         <Route path="/career-tips" element={<CareerTips />} />
         <Route path="/blog" element={<Blog />} />
@@ -40,8 +75,8 @@ function App() {
         <Route path="/privacy-&-policy" element={<PrivacyAndPolicy />} />
         <Route path="/terms-of-service" element={<TermsOfService />} />
       </Routes>
-      
-      <Footer/>
+
+      <Footer />
     </div>
   );
 }
