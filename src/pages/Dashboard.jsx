@@ -1,13 +1,16 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
+import LogoutConfirmation from "../components/LogoutConfirmation.jsx";
 import "../styles/dashboard.css";
 
 const Dashboard = () => {
   const { user, logout } = useContext(UserContext);
   const navigate = useNavigate();
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
 
   const handleLogout = () => {
+    setLogoutDialogOpen(false);
     logout();
     navigate("/login");
   };
@@ -33,7 +36,7 @@ const Dashboard = () => {
             <p>Create or update your professional resume.</p>
           </div>
 
-          <div className="dashboard-card logout-card" onClick={handleLogout}>
+          <div className="dashboard-card logout-card" onClick={() => setLogoutDialogOpen(true)}>
             <h3>🚪 Logout</h3>
             <p>Securely log out of your account.</p>
           </div>
@@ -78,6 +81,12 @@ const Dashboard = () => {
           </div>
         </div>
       </section>
+      {logoutDialogOpen && (
+        <LogoutConfirmation
+          onCancel={() => setLogoutDialogOpen(false)}
+          onConfirm={handleLogout}
+        />
+      )}
     </div>
   );
 };

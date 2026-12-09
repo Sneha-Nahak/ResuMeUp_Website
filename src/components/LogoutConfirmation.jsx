@@ -1,0 +1,76 @@
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import "../styles/logoutConfirmation.css";
+
+const LogoutConfirmation = ({ onCancel, onConfirm }) => {
+  const cancelButtonRef = useRef(null);
+  const confirmButtonRef = useRef(null);
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    cancelButtonRef.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onCancel();
+        return;
+      }
+
+      if (event.key === "Tab" && event.shiftKey && document.activeElement === cancelButtonRef.current) {
+        event.preventDefault();
+        confirmButtonRef.current?.focus();
+      } else if (event.key === "Tab" && !event.shiftKey && document.activeElement === confirmButtonRef.current) {
+        event.preventDefault();
+        cancelButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [onCancel]);
+
+  return createPortal(
+    <div
+      className="logout-confirmation-overlay"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+    >
+      <section
+        className="logout-confirmation-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="logout-confirmation-title"
+        aria-describedby="logout-confirmation-description"
+      >
+        <div className="logout-confirmation-icon" aria-hidden="true">!</div>
+        <h2 id="logout-confirmation-title">Log out?</h2>
+        <p id="logout-confirmation-description">Are you sure you want to log out of your account?</p>
+        <div className="logout-confirmation-actions">
+          <button
+            ref={cancelButtonRef}
+            type="button"
+            className="logout-confirmation-button logout-confirmation-cancel"
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+          <button
+            ref={confirmButtonRef}
+            type="button"
+            className="logout-confirmation-button logout-confirmation-confirm"
+            onClick={onConfirm}
+          >
+            Log out
+          </button>
+        </div>
+      </section>
+    </div>,
+    document.body
+  );
+};
+
+export default LogoutConfirmation;

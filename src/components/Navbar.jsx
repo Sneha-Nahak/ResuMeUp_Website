@@ -3,10 +3,12 @@ import { useContext, useState } from "react";
 import { FaBars, FaTimes } from "react-icons/fa";
 import "../styles/navbar.css";
 import { UserContext } from "../context/UserContext";
+import LogoutConfirmation from "./LogoutConfirmation.jsx";
 
 const Navbar = () => {
   const { user, logout } = useContext(UserContext);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -14,6 +16,7 @@ const Navbar = () => {
   const navbarClass = `navbar ${isDashboard ? "navbar-dashboard" : ""}`;
 
   const handleLogout = () => {
+    setLogoutDialogOpen(false);
     logout();
     navigate("/login");
   };
@@ -64,7 +67,7 @@ const Navbar = () => {
               <Link to="/builder" onClick={closeMenu}>Resume Builder</Link>
             </li>
             <li>
-              <button className="logout-btn" onClick={() => { handleLogout(); closeMenu(); }}>
+              <button className="logout-btn" onClick={() => { closeMenu(); setLogoutDialogOpen(true); }}>
                 Logout
               </button>
             </li>
@@ -114,6 +117,12 @@ const Navbar = () => {
           </>
         )}
       </ul>
+      {logoutDialogOpen && (
+        <LogoutConfirmation
+          onCancel={() => setLogoutDialogOpen(false)}
+          onConfirm={handleLogout}
+        />
+      )}
     </nav>
   );
 };
