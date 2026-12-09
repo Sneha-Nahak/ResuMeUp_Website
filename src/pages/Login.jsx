@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import "../styles/form.css";
@@ -91,7 +91,7 @@ const Login = () => {
       </form>
 
       <p className="form-footer">
-        Don’t have an account? <a href="/register">Register</a>
+        Don’t have an account? <Link to="/register">Register</Link>
       </p>
     </div>
     </div>
