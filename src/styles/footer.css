@@ -1,10 +1,10 @@
 /* Main Footer Container */
 .main-footer {
-    background-color: #0d1b2a; /* Dark background to match dashboard/navbar */
-    color: #e0e1dd;
+    background-color: var(--bg-dark); /* Dark background to match dashboard/navbar */
+    color: var(--bg-surface);
     padding: 3rem 1.5rem 1rem;
-    font-family: "Century Gothic", sans-serif;
-    border-top: 5px solid #1c2e40;
+    font-family: "Poppins", sans-serif;
+    border-top: 3px solid var(--color-soft-mint);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -21,16 +21,16 @@
     align-content:space-evenly;
     gap: 3rem;
     padding-bottom: 2rem;
-    border-bottom: 1px solid #1c2e40;
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 /* Individual Footer Section Styling */
 .footer-section h4 {
-    color: #f2542d;
+    color: var(--color-accent-hover);
     font-size: 1.2rem;
     font-weight: 600;
     margin-bottom: 1.2rem;
-    border-bottom: 2px solid rgba(242, 84, 45, 0.3);
+    border-bottom: 2px solid color-mix(in srgb, var(--color-accent-hover) 30%, transparent);
     padding-bottom: 0.5rem;
     display: inline-block;
 }
@@ -46,20 +46,20 @@
 }
 
 .footer-section ul li a {
-    color: #e0e1dd;
+    color: var(--bg-surface);
     text-decoration: none;
     font-size: 0.95rem;
     transition: color 0.3s ease;
 }
 
 .footer-section ul li a:hover {
-    color: #f2542d;
+    color: var(--color-accent-hover);
     text-decoration: underline;
 }
 
 /* Brand Info Section */
 .footer-logo {
-    color: #ef5728;
+    color: var(--color-accent-hover);
     font-size: 1.8rem;
     font-weight: bold;
     letter-spacing: 1px;
@@ -70,7 +70,7 @@
 
 .tagline {
     font-size: 0.9rem;
-    color: #aaa;
+    color: color-mix(in srgb, var(--bg-surface) 72%, transparent);
     margin-bottom: 1.5rem;
 }
 
@@ -82,12 +82,12 @@
 }
 
 .social-links a {
-    color: #e0e1dd;
+    color: #8075FF;
     transition: color 0.3s ease, transform 0.2s ease;
 }
 
 .social-links a:hover {
-    color: #f2542d;
+    color: var(--color-accent-hover);
     transform: translateY(-2px);
 }
 
@@ -101,7 +101,7 @@
 
 .footer-bottom p {
     font-size: 0.85rem;
-    color: #aaa;
+    color: color-mix(in srgb, var(--bg-surface) 72%, transparent);
 }
 
 /* Responsive Adjustments */

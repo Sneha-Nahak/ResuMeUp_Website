@@ -1,0 +1,138 @@
+/* Optional reusable grid wrapper */
+.ribbon-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2.5rem;
+  padding: 1.5rem 1rem;
+  justify-items: center;
+}
+
+.ribbon-card-wrapper {
+  position: relative;
+  width: min(100%, 310px);
+  min-width: 0;
+  padding-bottom: 24px;
+  transition: transform 0.25s ease;
+}
+
+.ribbon-card-wrapper:hover {
+  transform: translateY(-6px);
+}
+
+/* Main white card body */
+.ribbon-card-surface {
+  position: relative;
+  z-index: 2;
+  background-color: #FFFFFF;
+  border-radius: 65px 0 0 0;
+  padding: 2.5rem 1.75rem 3.25rem;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(43, 43, 43, 0.234);
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Slanted top-right accent bar */
+.ribbon-card-top-stripe {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: 72px;
+  height: 18px;
+  background-color: var(--card-accent);
+  clip-path: polygon(16% 0, 100% 0, 100% 100%, 0% 100%);
+}
+
+.ribbon-card-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Crisp black icon matching reference */
+.ribbon-card-icon {
+  color: #191919;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.ribbon-card-title {
+  color: #191919;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.ribbon-card-body {
+  color: #3C3C3C;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* Bottom wrap-around ribbon cradle */
+.ribbon-card-cradle {
+  position: absolute;
+  bottom: 0;
+  left: clamp(-14px, -2vw, -8px);
+  right: clamp(-14px, -2vw, -8px);
+  height: 64px;
+  background-color: var(--card-accent);
+  border-radius: 0 0 22px 22px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 10px 20px rgba(25, 25, 25, 0.14);
+}
+
+/* Dark folded wrap ears behind the left and right edges */
+.ribbon-card-cradle::before,
+.ribbon-card-cradle::after {
+  content: "";
+  position: absolute;
+  top: -18px;
+  width: 14px;
+  height: 22px;
+  background-color: var(--card-accent);
+  filter: brightness(0.65);
+  z-index: 1;
+}
+
+.ribbon-card-cradle::before {
+  left: 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.ribbon-card-cradle::after {
+  right: 0;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+/* Center circular ring + white badge */
+.ribbon-card-circle {
+  position: relative;
+  top: -20px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: #FFFFFF;
+  border: 10px solid var(--card-accent);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(196, 196, 196, 0.347);
+}
+
+.ribbon-card-circle span {
+  color: #191919;
+  font-size: 1.25rem;
+  font-weight: 700;
+}

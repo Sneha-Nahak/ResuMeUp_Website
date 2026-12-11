@@ -1,6 +1,6 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useContext, useState } from "react";
-import { FaBars, FaTimes } from "react-icons/fa";
+import { FaBars, FaChevronDown, FaTimes } from "react-icons/fa";
 import "../styles/navbar.css";
 import { UserContext } from "../context/UserContext";
 import LogoutConfirmation from "./LogoutConfirmation.jsx";
@@ -13,6 +13,10 @@ const Navbar = () => {
   const location = useLocation();
 
   const isDashboard = location.pathname === "/dashboard";
+  const resourcePaths = ["/templates", "/career-tips", "/blog"];
+  const isResourcesPage = resourcePaths.some((path) =>
+    location.pathname === path || location.pathname.startsWith(path + "/")
+  );
   const navbarClass = `navbar ${isDashboard ? "navbar-dashboard" : ""}`;
 
   const handleLogout = () => {
@@ -38,33 +42,34 @@ const Navbar = () => {
         {user ? (
           <>
             {/* Logged In Links */}
-            <li>
-              <Link to="/" onClick={closeMenu}>Home</Link>
+            <li className="mobile-menu-divider">
+              <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             </li>
 
           {/* Resources Dropdown (Desktop Only) */}
             <li className="navbar-dropdown-container desktop-only">
-              <a href="#" className="dropdown-toggle" onClick={(e) => e.preventDefault()}>
+              <a href="#" className={"dropdown-toggle" + (isResourcesPage ? " active" : "")} aria-haspopup="true" onClick={(e) => e.preventDefault()}>
                 Resources
+                <FaChevronDown className="dropdown-chevron" aria-hidden="true" />
               </a>
               <ul className="dropdown-menu">
                 <li>
-                  <Link to="/templates" onClick={closeMenu} className="dropdown-item">Templates</Link>
+                  <NavLink to="/templates" onClick={closeMenu} className="dropdown-item">Templates</NavLink>
                 </li>
                 <li>
-                  <Link to="/career-tips" onClick={closeMenu} className="dropdown-item">Career Tips</Link>
+                  <NavLink to="/career-tips" onClick={closeMenu} className="dropdown-item">Career Tips</NavLink>
                 </li>
                 <li>
-                  <Link to="/blog" onClick={closeMenu} className="dropdown-item">Blog</Link>
+                  <NavLink to="/blog" onClick={closeMenu} className="dropdown-item">Blog</NavLink>
                 </li>
               </ul>
             </li>
 
-            <li>
-              <Link to="/dashboard" onClick={closeMenu}>Dashboard</Link>
+            <li className="mobile-menu-divider">
+              <NavLink to="/dashboard" onClick={closeMenu}>Dashboard</NavLink>
             </li>
-            <li>
-              <Link to="/builder" onClick={closeMenu}>Resume Builder</Link>
+            <li className="mobile-menu-divider">
+              <NavLink to="/builder" onClick={closeMenu}>Resume Builder</NavLink>
             </li>
             <li>
               <button className="logout-btn" onClick={() => { closeMenu(); setLogoutDialogOpen(true); }}>
@@ -76,43 +81,44 @@ const Navbar = () => {
           <>
             {/* Logged Out Links */}
             <li>
-              <Link to="/" onClick={closeMenu}>Home</Link>
+              <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             </li>
             
             {/* Resources Dropdown (Desktop Only) */}
             <li className="navbar-dropdown-container desktop-only">
-              <a href="#" className="dropdown-toggle" onClick={(e) => e.preventDefault()}>
+              <a href="#" className={"dropdown-toggle" + (isResourcesPage ? " active" : "")} aria-haspopup="true" onClick={(e) => e.preventDefault()}>
                 Resources
+                <FaChevronDown className="dropdown-chevron" aria-hidden="true" />
               </a>
               <ul className="dropdown-menu">
                 <li>
-                  <Link to="/templates" onClick={closeMenu} className="dropdown-item">Templates</Link>
+                  <NavLink to="/templates" onClick={closeMenu} className="dropdown-item">Templates</NavLink>
                 </li>
                 <li>
-                  <Link to="/career-tips" onClick={closeMenu} className="dropdown-item">Career Tips</Link>
+                  <NavLink to="/career-tips" onClick={closeMenu} className="dropdown-item">Career Tips</NavLink>
                 </li>
                 <li>
-                  <Link to="/blog" onClick={closeMenu} className="dropdown-item">Blog</Link>
+                  <NavLink to="/blog" onClick={closeMenu} className="dropdown-item">Blog</NavLink>
                 </li>
               </ul>
             </li>
             
             {/* Direct Links for Mobile Menu (Mobile Only) */}
             <li className="mobile-only">
-                <Link to="/templates" onClick={closeMenu}>Templates</Link>
+                <NavLink to="/templates" onClick={closeMenu}>Templates</NavLink>
             </li>
             <li className="mobile-only">
-                <Link to="/career-tips" onClick={closeMenu}>Career Tips</Link>
+                <NavLink to="/career-tips" onClick={closeMenu}>Career Tips</NavLink>
             </li>
             <li className="mobile-only">
-                <Link to="/blog" onClick={closeMenu}>Blog</Link>
+                <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
             </li>
 
             <li>
-              <Link to="/login" onClick={closeMenu}>Login</Link>
+              <NavLink to="/login" onClick={closeMenu}>Login</NavLink>
             </li>
             <li>
-              <Link to="/register" onClick={closeMenu} className="register-btn">Register</Link>
+              <NavLink to="/register" onClick={closeMenu} className="register-btn">Register</NavLink>
             </li>
           </>
         )}

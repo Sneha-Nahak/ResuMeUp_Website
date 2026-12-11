@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -19,6 +19,64 @@ import PrivacyAndPolicy from "./pages/PrivacyAndPolicy.jsx";
 import TermsOfService from "./pages/TermsOfService";
 
 function App() {
+  const location = useLocation();
+  const initialPath = useRef(location.pathname);
+  const [fontsReady, setFontsReady] = useState(false);
+  const [homeReady, setHomeReady] = useState(initialPath.current !== "/");
+  const handleHomeReady = useCallback(() => setHomeReady(true), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let firstFrame = 0;
+    let secondFrame = 0;
+
+    const waitForFonts = async () => {
+      try {
+        await document.fonts?.ready;
+      } catch {
+        // Continue with the fallback font if the web font cannot load.
+      }
+
+      if (cancelled) return;
+
+      firstFrame = window.requestAnimationFrame(() => {
+        secondFrame = window.requestAnimationFrame(() => {
+          if (!cancelled) setFontsReady(true);
+        });
+      });
+    };
+
+    waitForFonts();
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (location.pathname !== "/") setHomeReady(true);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (initialPath.current !== "/") return undefined;
+
+    const fallbackTimer = window.setTimeout(() => setHomeReady(true), 10000);
+    return () => window.clearTimeout(fallbackTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!fontsReady || !homeReady) return undefined;
+
+    const loader = document.getElementById("initial-loader");
+    if (!loader) return undefined;
+
+    loader.classList.add("initial-loader-hidden");
+    const removeTimer = window.setTimeout(() => loader.remove(), 300);
+    return () => window.clearTimeout(removeTimer);
+  }, [fontsReady, homeReady]);
+
   useEffect(() => {
     // Supports both Vite (VITE_*) and Create React App (REACT_APP_*) setups safely
     const apiUrl =
@@ -44,7 +102,7 @@ function App() {
       <Navbar />
 
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home onReady={handleHomeReady} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 

@@ -383,7 +383,7 @@ const ResumeBuilder = () => {
       <div style={{ display: "flex", justifyContent: "center", gap: "20px" }}>
         <button
           className="pdf-btn"
-          style={{ backgroundColor: "#28a745" }}
+          style={{ backgroundColor: "var(--color-accent)" }}
           onClick={saveToBackend}
         >
           Save

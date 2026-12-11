@@ -5,8 +5,64 @@
     <link rel="icon" type="image/svg+xml" href="/LetterR.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ResuMeUp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    #initial-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 1rem;
+      background: #edffed;
+      color: #191919;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 260ms ease, visibility 260ms ease;
+    }
+
+    #initial-loader.initial-loader-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .initial-loader-spinner {
+      width: 3rem;
+      height: 3rem;
+      border: 3px solid rgba(7, 131, 59, 0.15);
+      border-top-color: #07833b;
+      border-right-color: #57db81;
+      border-radius: 50%;
+      animation: initial-loader-spin 800ms linear infinite;
+    }
+
+    .initial-loader-label {
+      font: 600 0.95rem/1.4 system-ui, sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    @keyframes initial-loader-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .initial-loader-spinner {
+        animation: none;
+      }
+    }
+  </style>
   </head>
   <body>
+    <div id="initial-loader" role="status" aria-live="polite" aria-label="Loading ResuMeUp">
+      <span class="initial-loader-spinner" aria-hidden="true"></span>
+      <span class="initial-loader-label">Loading ResuMeUp</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
