@@ -1,102 +1,78 @@
-# ResuMeUp
+﻿# ResuMeUp
 
-Build, customize, and manage professional resumes through an intuitive, template-driven interface.
+ResuMeUp is a React web app for creating, saving, and preparing a professional resume. This repository contains the frontend; the API is maintained separately.
 
-🌐 **Live Demo:** https://resu-me-up-website.vercel.app
+**Live demo:** https://resu-me-up-website.vercel.app  
+**Frontend repository:** https://github.com/Sneha-Nahak/ResuMeUp_Website  
+**Backend repository:** https://github.com/Sneha-Nahak/ResuMe_Up_Backend
 
-🔗 **Frontend Repository:** https://github.com/Sneha-Nahak/ResuMeUp_Website
+## Current features
 
-🔗 **Backend Repository:** https://github.com/Sneha-Nahak/ResuMe_Up_Backend
+- **Authentication:** Register and log in with email and password. The signed-in user and token persist in browser local storage, and dashboard routes are protected.
+- **Resume workspace:** A dashboard with a welcome page, resume builder, templates entry, and help center.
+- **Resume builder:** Enter personal details, education, experience, skills, and projects. Add or remove repeated entries, review a live resume preview, and save or load resume data through the API.
+- **Print and PDF:** The Download action saves the resume and opens the browser print dialog. Choose “Save as PDF” there to create a PDF.
+- **Help center:** Search FAQ answers and filter by topic, on the public FAQ page or in the dashboard.
+- **Home page:** Includes the About section and an interactive overview of the resume-building process.
+- **Contact and legal pages:** Contact Us prepares a message in the visitor's email app. Privacy Policy and Terms of Service pages are available.
+- **Responsive navigation and layouts** for the public site and dashboard.
 
----
+The Templates, Career Tips, and Blog pages are present, but currently show “coming soon” content.
 
-# Overview
+## Routes
 
-ResuMeUp is a full-stack MERN application designed to simplify resume creation and management. Users can create professional resumes, browse templates, manage saved resumes, and access career-focused resources through a responsive and user-friendly interface.
+| Route | Description |
+| --- | --- |
+| `/` | Home |
+| `/login` | Sign in |
+| `/register` | Create an account |
+| `/dashboard` | Signed-in welcome page |
+| `/dashboard/builder` | Signed-in resume builder |
+| `/dashboard/templates` | Templates page in the dashboard |
+| `/dashboard/faq` | Dashboard help center |
+| `/builder` | Protected redirect to `/dashboard/builder` |
+| `/templates` | Templates page |
+| `/career-tips` | Career Tips placeholder |
+| `/blog` | Blog placeholder |
+| `/faq` | Searchable FAQ |
+| `/contact-us` | Contact form |
+| `/privacy-&-policy` | Privacy Policy |
+| `/terms-of-service` | Terms of Service |
 
-This repository contains the **primary web application** built with React and Vite. The backend API is maintained in a separate repository and consumed by this application.
+All `/dashboard/*` routes require a signed-in user.
 
----
+## Tech stack
 
-# Features
-
-## 🔐 User Authentication
-
-- User registration and login
-- Protected routes
-- Session persistence
-
-## 📄 Resume Builder
-
-- Guided resume creation and editing
-- Dynamic form-based workflow
-
-## 🎨 Resume Templates
-
-- Browse and apply resume templates
-
-## 📊 User Dashboard
-
-- Manage and organize saved resumes
-
-## 📚 Career Resources
-
-- Career tips
-- Blog articles
-- Frequently Asked Questions
-
-## 📱 Responsive Design
-
-- Mobile-friendly interface
-- Reusable Navbar and Footer components
-
----
-
-# Tech Stack
-
-## Frontend
-
-- React
-- Vite
-- React Router
-- Context API
+- React 19 and Vite 7
+- React Router 7
+- Axios for authentication requests
+- React Icons
+- `react-to-print` for printing and PDF output through the browser
 - CSS
 
-## Backend
-
-The backend is maintained in a separate repository and provides:
-
-- Node.js
-- Express.js
-- JWT Authentication
-- MongoDB & Mongoose
-- REST API
-
-### Backend Repository
-
-https://github.com/Sneha-Nahak/ResuMe_Up_Backend
-
----
-
-# Project Structure
+## Project structure
 
 ```text
 ResuMeUp_Website/
-│
 ├── public/
-│
+│   └── resumemeup-mark.svg
 ├── src/
 │   ├── assets/
-│   │
+│   │   ├── form-bg.jpg
+│   │   └── resume-image.png
 │   ├── components/
+│   │   ├── AboutSection.jsx
+│   │   ├── BackgroundHome.jsx
 │   │   ├── Footer.jsx
+│   │   ├── ImageParticles.jsx
+│   │   ├── LogoutConfirmation.jsx
 │   │   ├── Navbar.jsx
-│   │   └── ProtectedRoute.jsx
-│   │
+│   │   ├── OurServices.jsx
+│   │   ├── ProtectedRoute.jsx
+│   │   └── RibbonCard.jsx
 │   ├── context/
 │   │   ├── ResumeContext.jsx
 │   │   └── UserContext.jsx
-│   │
 │   ├── pages/
 │   │   ├── Blog.jsx
 │   │   ├── CareerTips.jsx
@@ -110,13 +86,28 @@ ResuMeUp_Website/
 │   │   ├── ResumeBuilder.jsx
 │   │   ├── Templates.jsx
 │   │   └── TermsOfService.jsx
-│   │
 │   ├── styles/
-│   ├── App.jsx
+│   │   ├── aboutSection.css
+│   │   ├── blog.css
+│   │   ├── careerTips.css
+│   │   ├── contactUs.css
+│   │   ├── dashboard.css
+│   │   ├── faq.css
+│   │   ├── footer.css
+│   │   ├── form.css
+│   │   ├── home.css
+│   │   ├── logoutConfirmation.css
+│   │   ├── navbar.css
+│   │   ├── ourServices.css
+│   │   ├── privacyPolicy.css
+│   │   ├── resume.css
+│   │   ├── ribbonCard.css
+│   │   ├── templates.css
+│   │   └── termsOfService.css
 │   ├── App.css
+│   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
-│
 ├── .gitignore
 ├── eslint.config.js
 ├── index.html
@@ -126,130 +117,55 @@ ResuMeUp_Website/
 └── vite.config.js
 ```
 
----
+## Getting started
 
-# Backend Structure (Overview)
+### Prerequisites
 
-```text
-ResuMe_Up_Backend/
-│
-├── config/
-├── controllers/
-├── middleware/
-├── models/
-├── routes/
-├── server.js
-└── package.json
-```
-
-For backend setup, API documentation, and deployment details, refer to:
-
-https://github.com/Sneha-Nahak/ResuMe_Up_Backend
-
----
-
-# Getting Started
-
-## Prerequisites
-
-- Node.js (v16 or above)
+- Node.js (current LTS recommended)
 - npm
 
-## Installation
-
-### Clone the repository
+### Install and run
 
 ```bash
 git clone https://github.com/Sneha-Nahak/ResuMeUp_Website.git
 cd ResuMeUp_Website
-```
-
-### Install dependencies
-
-```bash
 npm install
-```
-
-### Configure Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-VITE_API_BASE_URL=YOUR_BACKEND_API_URL
-```
-
-### Start the Development Server
-
-```bash
 npm run dev
 ```
 
-Open the URL displayed in the terminal (typically `http://localhost:5173`).
+Vite prints the local development URL in the terminal, usually `http://localhost:5173`.
 
----
+### Backend configuration
 
-# Available Pages
+Resume save and fetch use the `VITE_BACKEND_API_URL` environment variable. Create a `.env.local` file in the project root and set it to the backend save endpoint:
 
-| Page | Description |
-|--------|-------------|
-| Home | Landing page |
-| Login | User authentication |
-| Register | User registration |
-| Dashboard | Manage saved resumes |
-| ResumeBuilder | Create and edit resumes |
-| Templates | Browse resume templates |
-| CareerTips | Career guidance content |
-| Blog | Articles and resources |
-| FAQ | Frequently asked questions |
-| ContactUs | User contact page |
-| PrivacyAndPolicy | Privacy information |
-| TermsOfService | Legal terms |
-
----
-
-# Deployment
-
-## Frontend
-
-Hosted on:
-
-```text
-Vercel
+```env
+VITE_BACKEND_API_URL=https://your-backend-host/api/resume/save
 ```
 
-## Backend
+The app derives the fetch endpoint by replacing `/save` with `/fetch`. Authentication requests currently use the hosted backend URL defined in `src/context/UserContext.jsx`; changing `VITE_BACKEND_API_URL` configures resume persistence, not the login or registration endpoint.
 
-Hosted separately and connected through API endpoints.
+### Available scripts
 
-Backend Repository:
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Build the production app into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
 
-```text
-https://github.com/Sneha-Nahak/ResuMe_Up_Backend
-```
+## Deployment
 
----
+The frontend is configured for Vercel. The `vercel.json` rewrite sends app routes to the SPA entry point. The backend is deployed separately; see the [backend repository](https://github.com/Sneha-Nahak/ResuMe_Up_Backend) for its setup and API details.
 
-# Roadmap
+## Author
 
-- [ ] Additional resume templates
-- [ ] AI-powered resume suggestions
-- [ ] Resume PDF export
-- [ ] LinkedIn profile import
-- [ ] Resume analytics and scoring
-
----
-
-# Author
-
-**Sneha Nahak**
-
+**Sneha Nahak**  
 Full Stack Developer | MERN Stack Developer | UI/UX Designer
 
-GitHub:
-https://github.com/Sneha-Nahak
+[GitHub](https://github.com/Sneha-Nahak)
 
----
+## License
 
-# License
+The package metadata declares the ISC license. This repository does not currently include a separate license file.
 
-This project is licensed under the MIT License.
