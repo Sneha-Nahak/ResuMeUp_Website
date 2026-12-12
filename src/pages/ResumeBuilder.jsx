@@ -8,6 +8,10 @@ const BACKEND_FETCH_URL = BACKEND_SAVE_URL
   ? BACKEND_SAVE_URL.replace("/save", "/fetch")
   : "";
 
+// Share a pending request across StrictMode effect replays and briefly cache an expected empty-resume response.
+const resumeFetchCache = new Map();
+const RESUME_MISSING_CACHE_TTL_MS = 60_000;
+
 const ResumeBuilder = () => {
   const {
     personalInfo,
@@ -36,56 +40,104 @@ const ResumeBuilder = () => {
   const fetchResumeData = useCallback(async () => {
     const token = localStorage.getItem("token");
 
-    if (!token) {
-      return;
-    }
+    if (!token) return;
 
     if (!BACKEND_FETCH_URL) {
       console.error("Backend FETCH URL is not defined.");
       return;
     }
 
-    try {
-      const response = await fetch(BACKEND_FETCH_URL, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const cachedEntry = resumeFetchCache.get(token);
+    const now = Date.now();
 
-      if (response.ok) {
-        const data = await response.json();
+    if (cachedEntry?.status === "found") {
+      setHasPreviousData(true);
+      return;
+    }
 
-        if (data && data.resumeData) {
-          const fetchedData = data.resumeData;
+    if (
+      cachedEntry?.status === "missing" &&
+      now - cachedEntry.checkedAt < RESUME_MISSING_CACHE_TTL_MS
+    ) {
+      setHasPreviousData(false);
+      return;
+    }
 
-          setPersonalInfo(fetchedData.personalInfo || {});
-          setEducation(fetchedData.education || []);
-          setExperience(fetchedData.experience || []);
-          setProjects(fetchedData.projects || []);
-          setSkills(fetchedData.skills || []);
+    const entry = cachedEntry?.status === "pending"
+      ? cachedEntry
+      : { status: "pending", checkedAt: now, noticeShown: false, promise: null };
 
-          setHasPreviousData(true);
-          console.log("Resume data loaded successfully!");
-        } else {
-          setHasPreviousData(false);
-          alert("There is no previous data recorded from this user.");
+    if (entry !== cachedEntry) {
+      resumeFetchCache.set(token, entry);
+      entry.promise = (async () => {
+        try {
+          const response = await fetch(BACKEND_FETCH_URL, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          if (response.status === 404) {
+            return { status: "missing" };
+          }
+
+          if (!response.ok) {
+            console.error(
+              "Failed to fetch resume data:",
+              response.status,
+              response.statusText
+            );
+            return { status: "error" };
+          }
+
+          const data = await response.json();
+          return data?.resumeData
+            ? { status: "found", resumeData: data.resumeData }
+            : { status: "missing" };
+        } catch (error) {
+          console.error("Error connecting to backend for fetch:", error);
+          return { status: "error" };
         }
-      } else if (response.status === 404) {
-        setHasPreviousData(false);
+      })().then((result) => {
+        if (resumeFetchCache.get(token) === entry) {
+          if (result.status === "error") {
+            resumeFetchCache.delete(token);
+          } else {
+            entry.status = result.status;
+            entry.checkedAt = Date.now();
+            entry.promise = null;
+          }
+        }
+        return result;
+      });
+    }
+
+    const result = await entry.promise;
+    const currentEntry = resumeFetchCache.get(token);
+
+    // A successful save can finish while this read is still in flight.
+    if (currentEntry !== entry && currentEntry?.status === "found") {
+      setHasPreviousData(true);
+      return;
+    }
+
+    if (result.status === "found") {
+      const fetchedData = result.resumeData;
+      setPersonalInfo(fetchedData.personalInfo || {});
+      setEducation(fetchedData.education || []);
+      setExperience(fetchedData.experience || []);
+      setProjects(fetchedData.projects || []);
+      setSkills(fetchedData.skills || []);
+      setHasPreviousData(true);
+      console.log("Resume data loaded successfully!");
+    } else if (result.status === "missing") {
+      setHasPreviousData(false);
+      if (!entry.noticeShown) {
+        entry.noticeShown = true;
         alert("There is no previous data recorded from this user.");
-      } else if (response.status === 401) {
-        console.error("Authentication failed during fetch.");
-      } else {
-        console.error(
-          "Failed to fetch resume data:",
-          response.status,
-          response.statusText
-        );
       }
-    } catch (error) {
-      console.error("Error connecting to backend for fetch:", error);
     }
   }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills]);
 
@@ -130,6 +182,7 @@ const ResumeBuilder = () => {
         });
 
         if (response.ok) {
+          resumeFetchCache.set(token, { status: "found", checkedAt: Date.now() });
           setHasPreviousData(true);
           console.log(
             `Resume data ${method === "PUT" ? "updated" : "saved"} successfully!`
@@ -322,7 +375,7 @@ const ResumeBuilder = () => {
       <section>
         <h3>Skills</h3>
         {skills.map((skill, i) => (
-          <div key={i} className="input-group">
+          <div key={i} className="input-group skill-input-group">
             <input
               placeholder="Skill"
               value={skill}
@@ -430,7 +483,7 @@ const ResumeBuilder = () => {
           <ul>
             {education.map((edu, i) => (
               <li key={i}>
-                <strong>{edu.school || "School"}</strong> – {edu.degree || "Degree"}
+                <strong>{edu.school || "School"}</strong> - {edu.degree || "Degree"}
                 {((edu.startYear || edu.endYear) && " (") || ""}
                 {edu.startYear}
                 {(edu.startYear && edu.endYear && " - ") || ""}
@@ -446,7 +499,7 @@ const ResumeBuilder = () => {
           <ul>
             {experience.map((exp, i) => (
               <li key={i}>
-                <strong>{exp.company || "Company"}</strong> – {exp.position || "Position"} (
+                <strong>{exp.company || "Company"}</strong> - {exp.position || "Position"} (
                 {exp.duration || "Duration"})
                 <br />
                 {exp.description || "Description..."}

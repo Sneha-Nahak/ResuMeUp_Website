@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
-import ResumeBuilder from "./pages/ResumeBuilder";
 import Navbar from "./components/Navbar.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Footer from "./components/Footer";
@@ -24,6 +23,8 @@ function App() {
   const [fontsReady, setFontsReady] = useState(false);
   const [homeReady, setHomeReady] = useState(initialPath.current !== "/");
   const handleHomeReady = useCallback(() => setHomeReady(true), []);
+  const isDashboardRoute =
+    location.pathname === "/builder" || location.pathname === "/dashboard" || location.pathname.startsWith("/dashboard/");
 
   useEffect(() => {
     let cancelled = false;
@@ -87,7 +88,7 @@ function App() {
 
     const controller = new AbortController();
 
-    fetch(`${apiUrl}/api/health`, {
+    fetch(apiUrl + "/api/health", {
       method: "GET",
       signal: controller.signal,
     }).catch(() => {
@@ -99,7 +100,7 @@ function App() {
 
   return (
     <div>
-      <Navbar />
+      {!isDashboardRoute && <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home onReady={handleHomeReady} />} />
@@ -108,7 +109,7 @@ function App() {
 
         {/* Protected Routes */}
         <Route
-          path="/dashboard"
+          path="/dashboard/*"
           element={
             <ProtectedRoute>
               <Dashboard />
@@ -119,7 +120,7 @@ function App() {
           path="/builder"
           element={
             <ProtectedRoute>
-              <ResumeBuilder />
+              <Navigate to="/dashboard/builder" replace />
             </ProtectedRoute>
           }
         />
@@ -134,9 +135,11 @@ function App() {
         <Route path="/terms-of-service" element={<TermsOfService />} />
       </Routes>
 
-      <Footer />
+      {!isDashboardRoute && <Footer />}
     </div>
   );
 }
 
 export default App;
+
+

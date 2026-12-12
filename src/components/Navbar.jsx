@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+﻿import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useContext, useState } from "react";
 import { FaBars, FaChevronDown, FaTimes } from "react-icons/fa";
 import "../styles/navbar.css";
@@ -65,12 +65,16 @@ const Navbar = () => {
               </ul>
             </li>
 
-            <li className="mobile-menu-divider">
-              <NavLink to="/dashboard" onClick={closeMenu}>Dashboard</NavLink>
+            <li className="mobile-only">
+              <NavLink to="/templates" onClick={closeMenu}>Templates</NavLink>
             </li>
-            <li className="mobile-menu-divider">
-              <NavLink to="/builder" onClick={closeMenu}>Resume Builder</NavLink>
+            <li className="mobile-only">
+              <NavLink to="/career-tips" onClick={closeMenu}>Career Tips</NavLink>
             </li>
+            <li className="mobile-only">
+              <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
+            </li>
+            <li className="mobile-menu-divider"><NavLink to="/contact-us" onClick={closeMenu}>Contact</NavLink></li>
             <li>
               <button className="logout-btn" onClick={() => { closeMenu(); setLogoutDialogOpen(true); }}>
                 Logout
@@ -113,6 +117,7 @@ const Navbar = () => {
             <li className="mobile-only">
                 <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
             </li>
+            <li className="mobile-menu-divider"><NavLink to="/contact-us" onClick={closeMenu}>Contact</NavLink></li>
 
             <li>
               <NavLink to="/login" onClick={closeMenu}>Login</NavLink>
@@ -134,3 +139,5 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
+

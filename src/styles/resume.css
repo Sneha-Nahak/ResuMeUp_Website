@@ -455,3 +455,77 @@ button:hover {
         border-bottom-color: #000 !important;
     }
 }
+/* Keep skill delete controls compact instead of stretching them across half a row. */
+.skill-input-group {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.skill-input-group input { min-width: 0; }
+
+.skill-input-group .delete-btn {
+  width: auto;
+  min-width: 5.5rem;
+  justify-self: end;
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+}
+
+@media (max-width: 550px) {
+  .skill-input-group { gap: 0.5rem; padding: 0.75rem; }
+  .skill-input-group .delete-btn { min-width: 4.5rem; padding: 0.45rem 0.65rem; }
+}
+
+@media (max-width: 360px) {
+  .skill-input-group { grid-template-columns: minmax(0, 1fr); }
+  .skill-input-group .delete-btn { justify-self: start; }
+}
+
+/* Keep every resume builder action button the same size across sections. */
+.resume-builder-container button {
+    width: 10rem;
+    max-width: 100%;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1rem;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.resume-builder-container .add-btn {
+    background-color: var(--color-accent) !important;
+    box-shadow: 0 4px 8px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.resume-builder-container .add-btn:hover {
+    background-color: var(--color-accent-hover) !important;
+    color: var(--text-primary);
+    box-shadow: 0 6px 12px color-mix(in srgb, var(--color-accent-hover) 40%, transparent);
+}
+
+.resume-builder-container .delete-btn {
+    margin-top: 0;
+    padding: 0 1rem;
+    font-weight: 600;
+}
+
+.resume-builder-container .skill-input-group .delete-btn {
+    width: 10rem;
+    min-width: 0;
+}
+
+.resume-builder-container .pdf-btn {
+    width: 10rem;
+    padding: 0 1rem;
+    font-size: 1rem;
+    letter-spacing: 0;
+}

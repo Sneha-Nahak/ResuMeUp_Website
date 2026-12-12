@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">ResuMeUp resume progress mark</title>
+  <rect width="64" height="64" rx="18" fill="#07833B"/>
+  <g transform="translate(6.4 6.8) scale(0.8)">
+    <path d="M19 11h18l12 12v29a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V16a5 5 0 0 1 5-5Z" fill="#EDFFED"/>
+    <path d="M37 11v12h12" fill="#C8F0D1"/>
+    <path d="m23 42 9-9 6 5 10-12" fill="none" stroke="#07833B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 26h6v6" fill="none" stroke="#07833B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
