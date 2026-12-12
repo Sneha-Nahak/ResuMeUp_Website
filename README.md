@@ -1,4 +1,4 @@
-﻿# ResuMeUp
+# ResuMeUp
 
 ResuMeUp is a React web app for creating, saving, and preparing a professional resume. This repository contains the frontend; the API is maintained separately.
 
@@ -167,5 +167,5 @@ Full Stack Developer | MERN Stack Developer | UI/UX Designer
 
 ## License
 
-The package metadata declares the ISC license. This repository does not currently include a separate license file.
-
+Copyright (c) 2026 Sneha Nahak. All rights reserved.
+This repository and its code or assets may not be copied, forked, redistributed, or presented as your own without prior written permission.
