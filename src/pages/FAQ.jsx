@@ -171,7 +171,7 @@ const FAQ = ({ dashboardMode = false }) => {
   );
 
   return (
-    <section className="faq-page" aria-labelledby="faq-title">
+    <section className={"faq-page" + (dashboardMode ? " faq-page--dashboard" : "")} aria-labelledby="faq-title">
       <div className="faq-page-inner">
         <header className="faq-hero">
           <div className="faq-hero-copy">

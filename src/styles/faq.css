@@ -443,3 +443,19 @@
   .faq-contact-card { align-items: flex-start; flex-direction: column; padding: 1rem; }
 }
 
+/* Match the home hero container on the public FAQ page only. */
+.faq-page:not(.faq-page--dashboard) {
+  padding-inline: 0;
+}
+
+.faq-page:not(.faq-page--dashboard) .faq-page-inner {
+  max-width: 90rem;
+  padding-inline: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+@media (min-width: 120rem) {
+  .faq-page:not(.faq-page--dashboard) .faq-page-inner {
+    padding-inline: clamp(2rem, 4vw, 4rem);
+  }
+}
+

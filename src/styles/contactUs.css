@@ -376,3 +376,19 @@
 }
 
 .contact-page--dashboard .contact-page-inner { max-width: none; }
+
+/* Match the home hero container on the public contact page only. */
+.contact-page:not(.contact-page--dashboard) {
+  padding-inline: 0;
+}
+
+.contact-page:not(.contact-page--dashboard) .contact-page-inner {
+  max-width: 90rem;
+  padding-inline: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+@media (min-width: 120rem) {
+  .contact-page:not(.contact-page--dashboard) .contact-page-inner {
+    padding-inline: clamp(2rem, 4vw, 4rem);
+  }
+}

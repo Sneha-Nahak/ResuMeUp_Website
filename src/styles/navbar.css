@@ -19,7 +19,7 @@
 .navbar-inner {
   display: flex;
   width: 100%;
-  max-width: none;
+  max-width: 90rem;
   height: 100%;
   align-items: center;
   justify-content: space-between;
@@ -275,7 +275,7 @@
   }
 
   .navbar-inner {
-    padding-inline: clamp(1rem, 4vw, 1.5rem);
+    padding-inline: clamp(1rem, 2.5vw, 1.5rem);
   }
 
   .navbar-links {
