@@ -1,5 +1,6 @@
 import { useContext, useRef, useCallback, useEffect, useState } from "react";
 import { ResumeContext } from "../context/ResumeContext";
+import FeedbackDialog from "../components/FeedbackDialog.jsx";
 import { useReactToPrint } from "react-to-print";
 import "../styles/resume.css";
 
@@ -36,6 +37,13 @@ const ResumeBuilder = () => {
 
   const resumeRef = useRef(null);
   const [hasPreviousData, setHasPreviousData] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+
+  const showFeedback = useCallback((message, severity = "info") => {
+    setFeedback({ message, severity });
+  }, []);
+
+  const closeFeedback = useCallback(() => setFeedback(null), []);
 
   const fetchResumeData = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -136,10 +144,10 @@ const ResumeBuilder = () => {
       setHasPreviousData(false);
       if (!entry.noticeShown) {
         entry.noticeShown = true;
-        alert("There is no previous data recorded from this user.");
+        showFeedback("There is no previous data recorded from this user.", "info");
       }
     }
-  }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills]);
+  }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills, showFeedback]);
 
   useEffect(() => {
     fetchResumeData();
@@ -149,14 +157,14 @@ const ResumeBuilder = () => {
     async () => {
       if (!BACKEND_SAVE_URL) {
         console.error("Backend URL is not defined in the environment variables.");
-        alert("Configuration Error: Backend save path is missing.");
+        showFeedback("Configuration Error: Backend save path is missing.", "error");
         return false;
       }
 
       const token = localStorage.getItem("token");
 
       if (!token) {
-        alert("You must be logged in to save your resume.");
+        showFeedback("You must be logged in to save your resume.", "warning");
         return false;
       }
 
@@ -187,10 +195,10 @@ const ResumeBuilder = () => {
           console.log(
             `Resume data ${method === "PUT" ? "updated" : "saved"} successfully!`
           );
-          alert("Progress saved successfully!");
+          showFeedback("Progress saved successfully!", "success");
           return true;
         } else if (response.status === 401 || response.status === 403) {
-          alert("Authentication failed. Please log in again.");
+          showFeedback("Authentication failed. Please log in again.", "error");
           return false;
         } else {
           console.error(
@@ -198,16 +206,16 @@ const ResumeBuilder = () => {
             response.status,
             response.statusText
           );
-          alert("Error saving resume data. Please check the console.");
+          showFeedback("Error saving resume data. Please check the console.", "error");
           return false;
         }
       } catch (error) {
         console.error("Error connecting to backend:", error);
-        alert("Network error while saving. Please try again.");
+        showFeedback("Network error while saving. Please try again.", "error");
         return false;
       }
     },
-    [personalInfo, education, experience, projects, skills, hasPreviousData]
+    [personalInfo, education, experience, projects, skills, hasPreviousData, showFeedback]
   );
 
   const triggerPrint = useReactToPrint({
@@ -554,6 +562,13 @@ const ResumeBuilder = () => {
           </ul>
         </section>
       </div>
+
+      <FeedbackDialog
+        open={Boolean(feedback)}
+        message={feedback?.message || ""}
+        severity={feedback?.severity || "info"}
+        onClose={closeFeedback}
+      />
     </div>
   );
 };

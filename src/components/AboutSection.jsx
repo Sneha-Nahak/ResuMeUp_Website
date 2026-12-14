@@ -27,24 +27,7 @@ const aboutItems = [
 ];
 
 const AboutSection = () => (
-  <section className="about-section" aria-labelledby="about-section-title">
-    <div className="about-section__intro">
-      <p className="about-section__eyebrow">
-        <span className="about-section__eyebrow-mark" aria-hidden="true" />
-        About ResuMeUp
-      </p>
-
-      <h2 className="about-section__title" id="about-section-title">
-        Make your experience <span>easier to see.</span>
-      </h2>
-
-      <p className="about-section__description">
-        ResuMeUp helps you turn your experience into a clear, polished resume.
-        Organize your strengths, refine the details, and prepare for your next
-        opportunity with confidence.
-      </p>
-    </div>
-
+  <section className="about-section" aria-label="About ResuMeUp">
     <div className="about-section__details">
       <div className="about-section__list">
         {aboutItems.map((card) => (

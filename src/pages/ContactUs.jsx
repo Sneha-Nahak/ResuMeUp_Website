@@ -1,5 +1,5 @@
-﻿import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useContext, useState } from "react";
+import { Link, Navigate } from "react-router-dom";
 import {
   FaArrowRight,
   FaEnvelope,
@@ -7,11 +7,13 @@ import {
   FaPaperPlane,
   FaQuestionCircle,
 } from "react-icons/fa";
+import { UserContext } from "../context/UserContext";
 import "../styles/contactUs.css";
 
 const SUPPORT_EMAIL = "support@resmeup.com";
 
-const ContactUs = () => {
+const ContactUs = ({ dashboardMode = false }) => {
+  const { user } = useContext(UserContext);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -41,8 +43,13 @@ const ContactUs = () => {
     window.location.href = "mailto:" + SUPPORT_EMAIL + "?subject=" + subject + "&body=" + body;
   };
 
+  const PageContainer = dashboardMode ? "section" : "main";
+  const faqPath = dashboardMode ? "/dashboard/faq" : "/faq";
+
+  if (user && !dashboardMode) return <Navigate to="/dashboard/contact" replace />;
+
   return (
-    <main className="contact-page">
+    <PageContainer className={"contact-page" + (dashboardMode ? " contact-page--dashboard" : "")}>
       <div className="contact-page-inner">
         <header className="contact-intro">
           <div>
@@ -51,9 +58,11 @@ const ContactUs = () => {
             <p>Tell us what you need help with. We’ll make sure your message has the details needed to get you pointed in the right direction.</p>
           </div>
           <div className="contact-intro-actions">
-            <Link to="/dashboard" className="contact-dashboard-button">
-              Go to Dashboard <FaArrowRight aria-hidden="true" />
-            </Link>
+            {!dashboardMode && (
+              <Link to="/dashboard" className="contact-dashboard-button">
+                Go to Dashboard <FaArrowRight aria-hidden="true" />
+              </Link>
+            )}
             <a className="contact-email-pill" href={"mailto:" + SUPPORT_EMAIL}>
               <span><FaEnvelope aria-hidden="true" /></span>
               <span><small>EMAIL SUPPORT</small><strong>{SUPPORT_EMAIL}</strong></span>
@@ -148,7 +157,7 @@ const ContactUs = () => {
               <span className="contact-side-kicker">NEED AN ANSWER QUICKLY?</span>
               <h2>Start with the help center</h2>
               <p>Browse answers about creating, saving, and downloading your resume.</p>
-              <Link to="/faq">Explore frequently asked questions <FaArrowRight aria-hidden="true" /></Link>
+              <Link to={faqPath}>Explore frequently asked questions <FaArrowRight aria-hidden="true" /></Link>
             </section>
 
             <section className="contact-guidance-card">
@@ -167,7 +176,7 @@ const ContactUs = () => {
           </aside>
         </div>
       </div>
-    </main>
+    </PageContainer>
   );
 };
 

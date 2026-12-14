@@ -67,6 +67,30 @@
   box-shadow: 0 0 6px var(--bg-accent-subtle);
 }
 
+.auth-container input[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.auth-container input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
+}
+
+.auth-field-error {
+  margin: 0.1rem 0 0.45rem;
+  color: #b42318;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.auth-field-hint {
+  margin: -0.2rem 0 0.55rem;
+  color: #6e7b71;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
 .password-input-wrapper {
   position: relative;
   width: 100%;
@@ -179,7 +203,7 @@
 
 .auth-error {
   margin: 0 0 1rem;
-  color: var(--color-accent);
+  color: #b42318;
   font-size: 0.9rem;
 }
 

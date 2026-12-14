@@ -31,9 +31,36 @@
 }
 
 body {
-  background-color: var(--bg-canvas) !important;
+  background-color: #f7faf7 !important;
   color: var(--text-primary);
   line-height: 1.5;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.app-layout__content {
+  display: flex;
+  min-width: 0;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.app-layout__content > * {
+  min-width: 0;
+  flex: 1 0 auto;
+}
+
+@media (min-width: 120rem) {
+  .app-layout__content > :not(.home-page):not(.dashboard-shell) {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+  }
 }
 
 .container {

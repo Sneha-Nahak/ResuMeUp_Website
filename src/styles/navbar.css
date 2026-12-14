@@ -6,14 +6,25 @@
   width: 100%;
   height: var(--navbar-height);
   background-color: var(--bg-dark) !important;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 2rem;
+  align-self: center !important;
   position: fixed;
   top: 0;
+  right: 0;
+  left: 0;
+  margin-inline: auto;
   z-index: 1000;
   background-position: center;
+}
+
+.navbar-inner {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 2.5vw, 1.5rem);
 }
 
 .navbar-dashboard::before{
@@ -242,6 +253,16 @@
     display: none;
   }
 }
+
+@media (min-width: 120rem) {
+  .navbar {
+    max-width: 90rem;
+  }
+
+  .navbar-inner {
+    padding-inline: clamp(2rem, 4vw, 4rem);
+  }
+}
 @media (max-width: 1024px) {
   :root {
     --navbar-height: clamp(4rem, calc(2rem + 4.6875vw), 5rem);
@@ -253,7 +274,7 @@
     --navbar-height: clamp(3.5rem, calc(2.9167rem + 2.7778vw), 4.25rem);
   }
 
-  .navbar {
+  .navbar-inner {
     padding-inline: clamp(1rem, 4vw, 1.5rem);
   }
 
@@ -263,7 +284,7 @@
 }
 
 @media (max-width: 480px) {
-  .navbar {
+  .navbar-inner {
     padding-inline: 1rem;
   }
 }

@@ -99,41 +99,43 @@ function App() {
   }, []);
 
   return (
-    <div>
+    <div className="app-layout">
       {!isDashboardRoute && <Navbar />}
 
-      <Routes>
-        <Route path="/" element={<Home onReady={handleHomeReady} />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+      <div className="app-layout__content">
+        <Routes>
+          <Route path="/" element={<Home onReady={handleHomeReady} />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-        {/* Protected Routes */}
-        <Route
-          path="/dashboard/*"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/builder"
-          element={
-            <ProtectedRoute>
-              <Navigate to="/dashboard/builder" replace />
-            </ProtectedRoute>
-          }
-        />
+          {/* Protected Routes */}
+          <Route
+            path="/dashboard/*"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/builder"
+            element={
+              <ProtectedRoute>
+                <Navigate to="/dashboard/builder" replace />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* Public Routes */}
-        <Route path="/templates" element={<Templates />} />
-        <Route path="/career-tips" element={<CareerTips />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/faq" element={<FAQ />} />
-        <Route path="/contact-us" element={<ContactUs />} />
-        <Route path="/privacy-&-policy" element={<PrivacyAndPolicy />} />
-        <Route path="/terms-of-service" element={<TermsOfService />} />
-      </Routes>
+          {/* Public Routes */}
+          <Route path="/templates" element={<Templates />} />
+          <Route path="/career-tips" element={<CareerTips />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/contact-us" element={<ContactUs />} />
+          <Route path="/privacy-&-policy" element={<PrivacyAndPolicy />} />
+          <Route path="/terms-of-service" element={<TermsOfService />} />
+        </Routes>
+      </div>
 
       {!isDashboardRoute && <Footer />}
     </div>

@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   FaArrowRight, FaBars, FaBookOpen, FaBriefcase, FaCheckCircle,
@@ -10,6 +10,7 @@ import LogoutConfirmation from "../components/LogoutConfirmation.jsx";
 import ResumeBuilder from "./ResumeBuilder";
 import Templates from "./Templates";
 import FAQ from "./FAQ";
+import ContactUs from "./ContactUs";
 import "../styles/dashboard.css";
 
 const navigation = [
@@ -24,12 +25,43 @@ const Dashboard = () => {
   const location = useLocation();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileHovered, setProfileHovered] = useState(false);
+  const [profileDismissed, setProfileDismissed] = useState(false);
+  const profileMenuRef = useRef(null);
   const pathParts = location.pathname.split("/").filter(Boolean);
   const pageKey = pathParts[1] || "start";
   const currentNav = navigation.find((item) => item.key === pageKey);
-  const title = pageKey === "faq" ? "Frequently asked questions" : currentNav?.label || "Get started";
+  const title = pageKey === "faq"
+    ? "Frequently asked questions"
+    : pageKey === "contact"
+      ? "Contact Us"
+      : currentNav?.label || "Get started";
   const firstName = user?.name?.trim().split(/\s+/)[0] || "there";
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
+  const profileVisible = profileOpen || (profileHovered && !profileDismissed);
+
+  useEffect(() => {
+    const dismissProfileMenu = (event) => {
+      if (!profileMenuRef.current?.contains(event.target)) {
+        setProfileOpen(false);
+        setProfileDismissed(false);
+      }
+    };
+    const handleProfileKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+        setProfileDismissed(true);
+      }
+    };
+
+    document.addEventListener("pointerdown", dismissProfileMenu);
+    document.addEventListener("keydown", handleProfileKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", dismissProfileMenu);
+      document.removeEventListener("keydown", handleProfileKeyDown);
+    };
+  }, []);
 
   const handleLogout = () => {
     setLogoutOpen(false);
@@ -41,7 +73,8 @@ const Dashboard = () => {
   let page = <GetStartedPage firstName={firstName} />;
   if (pageKey === "builder") page = <ResumeBuilder />;
   if (pageKey === "templates") page = <Templates />;
-  if (pageKey === "faq") page = <FAQ />;
+  if (pageKey === "faq") page = <FAQ dashboardMode />;
+  if (pageKey === "contact") page = <ContactUs dashboardMode />;
 
   return (
     <div className={"dashboard-shell" + (mobileNavOpen ? " dashboard-nav-open" : "")}>
@@ -79,7 +112,7 @@ const Dashboard = () => {
         </NavLink>
 
         <NavLink
-          to="/contact-us"
+          to="/dashboard/contact"
           className={({ isActive }) => "dashboard-nav-link" + (isActive ? " active" : "")}
           onClick={closeMobileNav}
         >
@@ -124,13 +157,32 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="dashboard-topbar-actions">
-            <div className="dashboard-profile-menu">
+            <div
+              ref={profileMenuRef}
+              className={`dashboard-profile-menu${profileVisible ? " is-open" : ""}`}
+              onMouseEnter={() => setProfileHovered(true)}
+              onMouseLeave={() => {
+                setProfileHovered(false);
+                setProfileDismissed(false);
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setProfileOpen(false);
+                  setProfileDismissed(false);
+                }
+              }}
+            >
               <button
                 className="dashboard-topbar-avatar"
                 type="button"
-                aria-label="Show account details"
+                aria-label={profileVisible ? "Hide account details" : "Show account details"}
                 aria-controls="dashboard-profile-popover"
+                aria-expanded={profileVisible}
                 title="Account details"
+                onClick={() => {
+                  setProfileOpen(!profileVisible);
+                  setProfileDismissed(profileVisible);
+                }}
               >
                 {initials}
               </button>

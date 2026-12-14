@@ -367,3 +367,12 @@
   .contact-intro-actions { width: 100%; align-items: stretch; flex-direction: column; }
   .contact-dashboard-button { width: 100%; }
 }
+
+/* Dashboard already provides the page frame, spacing, and surface. */
+.contact-page--dashboard {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.contact-page--dashboard .contact-page-inner { max-width: none; }

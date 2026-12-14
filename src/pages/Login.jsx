@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { normalizeEmail, validateEmail, validateLoginPassword } from "../utils/authValidation.js";
 import "../styles/form.css";
 
 const DEMO_EMAIL = "johndoe.example@gmail.com";
@@ -15,19 +16,32 @@ const Login = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    const normalizedEmail = normalizeEmail(email);
+    const nextErrors = {
+      email: validateEmail(normalizedEmail),
+      password: validateLoginPassword(password),
+    };
+    setFieldErrors(nextErrors);
+
+    if (Object.values(nextErrors).some(Boolean)) return;
+
     setIsSubmitting(true);
 
     try {
-      await login(email, password);
+      await login(normalizedEmail, password);
       navigate("/dashboard");
     } catch (requestError) {
       const message = requestError.code === "ECONNABORTED" || requestError.code === "ETIMEDOUT"
         ? "Request timed out. Please try again later."
-        : requestError.response?.data?.message || "Unable to log in. Please try again.";
+        : requestError.response?.status === 401
+          ? "Email or password is incorrect. Check your details and try again."
+          : requestError.response?.data?.message || "Unable to log in. Please try again.";
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -39,6 +53,7 @@ const Login = () => {
     setPassword("");
     setShowPassword(false);
     setError("");
+    setFieldErrors({});
   };
 
   return (
@@ -48,22 +63,54 @@ const Login = () => {
       <p className="auth-subtitle">Login to your account</p>
       <p className="demo-login-note">Demo credentials are prefilled. Reset the form to use your own.</p>
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <form onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
         <input
+          id="login-email"
+          name="email"
           type="email"
           placeholder="Email Address"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
           required
+          aria-label="Email address"
+          aria-invalid={Boolean(fieldErrors.email)}
+          aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+          autoComplete="email"
+          value={email}
+          disabled={isSubmitting}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setError("");
+            setFieldErrors((current) => ({ ...current, email: "" }));
+          }}
+          onBlur={() => {
+            const normalizedEmail = normalizeEmail(email);
+            setEmail(normalizedEmail);
+            setFieldErrors((current) => ({ ...current, email: validateEmail(normalizedEmail) }));
+          }}
         />
+        {fieldErrors.email && <p className="auth-field-error" id="login-email-error" role="alert">{fieldErrors.email}</p>}
 
         <div className="password-input-wrapper">
           <input
+            id="login-password"
+            name="password"
             type={showPassword ? "text" : "password"}
             placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
             required
+            aria-label="Password"
+            aria-invalid={Boolean(fieldErrors.password)}
+            aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+            autoComplete="current-password"
+            value={password}
+            disabled={isSubmitting}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setError("");
+              setFieldErrors((current) => ({ ...current, password: "" }));
+            }}
+            onBlur={() => setFieldErrors((current) => ({
+              ...current,
+              password: validateLoginPassword(password),
+            }))}
           />
           <button
             type="button"
@@ -71,10 +118,12 @@ const Login = () => {
             onClick={() => setShowPassword((visible) => !visible)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
+            disabled={isSubmitting}
           >
             {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
           </button>
         </div>
+        {fieldErrors.password && <p className="auth-field-error" id="login-password-error" role="alert">{fieldErrors.password}</p>}
 
         <button type="submit" className="auth-btn" disabled={isSubmitting} aria-live="polite">
           {isSubmitting && <span className="auth-spinner" aria-hidden="true" />}

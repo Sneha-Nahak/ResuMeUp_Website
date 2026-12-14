@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
+import { useContext } from "react";
 import "../styles/footer.css";
 import { FaLinkedin, FaGithub, FaEnvelope } from "react-icons/fa";
+import { UserContext } from "../context/UserContext";
 
 const Footer = () => {
+  const { user } = useContext(UserContext);
+  const contactPath = user ? "/dashboard/contact" : "/contact-us";
+
   return (
     <footer className="main-footer">
       <div className="footer-content">
@@ -43,7 +48,7 @@ const Footer = () => {
           <h4>Support</h4>
           <ul>
             <li><Link to="/faq">FAQ</Link></li>
-            <li><Link to="/contact-us">Contact Us</Link></li>
+            <li><Link to={contactPath}>Contact Us</Link></li>
             <li><Link to="/privacy-&-policy">Privacy Policy</Link></li>
             <li><Link to="/terms-of-service">Terms of Service</Link></li>
           </ul>

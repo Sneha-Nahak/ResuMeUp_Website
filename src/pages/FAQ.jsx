@@ -1,6 +1,7 @@
-﻿import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowRight, FaChevronDown, FaFileAlt, FaSearch } from "react-icons/fa";
+import { UserContext } from "../context/UserContext";
 import "../styles/faq.css";
 
 const faqCategories = [
@@ -142,7 +143,9 @@ const faqCategories = [
   },
 ];
 
-const FAQ = () => {
+const FAQ = ({ dashboardMode = false }) => {
+  const { user } = useContext(UserContext);
+  const contactPath = dashboardMode || user ? "/dashboard/contact" : "/contact-us";
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
 
@@ -251,7 +254,7 @@ const FAQ = () => {
                       <div className="faq-answer">
                         <p>{item.answer}</p>
                         {item.link && (
-                          <Link to={item.link.href}>
+                          <Link to={item.link.href === "/contact-us" ? contactPath : item.link.href}>
                             {item.link.label} <FaArrowRight aria-hidden="true" />
                           </Link>
                         )}
@@ -279,7 +282,7 @@ const FAQ = () => {
             <h2>We’re here to help you move forward.</h2>
             <p>Tell us what you’re trying to do and include any error message you see.</p>
           </div>
-          <Link to="/contact-us">Contact support <FaArrowRight aria-hidden="true" /></Link>
+          <Link to={contactPath}>Contact support <FaArrowRight aria-hidden="true" /></Link>
         </footer>
       </div>
     </section>

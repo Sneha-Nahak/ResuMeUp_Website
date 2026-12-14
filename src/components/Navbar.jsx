@@ -30,6 +30,7 @@ const Navbar = () => {
 
   return (
     <nav className={navbarClass}>
+      <div className="navbar-inner">
       <div className="navbar-logo">
         <Link to="/" onClick={closeMenu}>ResuMeUp</Link>
       </div>
@@ -74,7 +75,7 @@ const Navbar = () => {
             <li className="mobile-only">
               <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
             </li>
-            <li className="mobile-menu-divider"><NavLink to="/contact-us" onClick={closeMenu}>Contact</NavLink></li>
+            <li className="mobile-menu-divider"><NavLink to="/dashboard/contact" onClick={closeMenu}>Contact</NavLink></li>
             <li>
               <button className="logout-btn" onClick={() => { closeMenu(); setLogoutDialogOpen(true); }}>
                 Logout
@@ -128,6 +129,7 @@ const Navbar = () => {
           </>
         )}
       </ul>
+      </div>
       {logoutDialogOpen && (
         <LogoutConfirmation
           onCancel={() => setLogoutDialogOpen(false)}
