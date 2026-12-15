@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   FaArrowRight, FaBars, FaBookOpen, FaBriefcase, FaCheckCircle,
@@ -29,8 +29,16 @@ const Dashboard = () => {
   const [profileHovered, setProfileHovered] = useState(false);
   const [profileDismissed, setProfileDismissed] = useState(false);
   const profileMenuRef = useRef(null);
+  const resumeNavigationGuardRef = useRef(null);
+  const currentLocationRef = useRef(location);
+  const currentHistoryStateRef = useRef(window.history.state);
+  const allowNextPopRef = useRef(false);
+  currentLocationRef.current = location;
+  currentHistoryStateRef.current = window.history.state;
   const pathParts = location.pathname.split("/").filter(Boolean);
   const pageKey = pathParts[1] || "start";
+  const pageKeyRef = useRef(pageKey);
+  pageKeyRef.current = pageKey;
   const currentNav = navigation.find((item) => item.key === pageKey);
   const title = pageKey === "faq"
     ? "Frequently asked questions"
@@ -40,6 +48,13 @@ const Dashboard = () => {
   const firstName = user?.name?.trim().split(/\s+/)[0] || "there";
   const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "U";
   const profileVisible = profileOpen || (profileHovered && !profileDismissed);
+
+  const registerResumeNavigationGuard = useCallback((guard) => {
+    resumeNavigationGuardRef.current = guard;
+    return () => {
+      if (resumeNavigationGuardRef.current === guard) resumeNavigationGuardRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const dismissProfileMenu = (event) => {
@@ -69,15 +84,88 @@ const Dashboard = () => {
     navigate("/login");
   };
   const closeMobileNav = () => setMobileNavOpen(false);
+  const requestLogout = () => {
+    const openLogoutDialog = () => setLogoutOpen(true);
+    const guard = resumeNavigationGuardRef.current;
+    if (pageKey === "builder" && guard?.isDirty()) guard.request(openLogoutDialog);
+    else openLogoutDialog();
+  };
+
+  const handleDashboardLinkCapture = (event) => {
+    if (
+      pageKey !== "builder" ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) return;
+
+    const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+
+    const target = new URL(anchor.href, window.location.href);
+    if (target.origin !== window.location.origin || target.pathname === location.pathname) return;
+
+    const guard = resumeNavigationGuardRef.current;
+    if (!guard?.isDirty()) return;
+
+    event.preventDefault();
+    guard.request(() => {
+      closeMobileNav();
+      navigate(target.pathname + target.search + target.hash);
+    });
+  };
+
+  useEffect(() => {
+    const guardBrowserHistory = (event) => {
+      if (allowNextPopRef.current) {
+        allowNextPopRef.current = false;
+        return;
+      }
+      if (pageKeyRef.current !== "builder") return;
+
+      const guard = resumeNavigationGuardRef.current;
+      if (!guard?.isDirty()) return;
+
+      const current = currentLocationRef.current;
+      const targetPath = window.location.pathname;
+      if (targetPath === current.pathname) return;
+
+      const target = targetPath + window.location.search + window.location.hash;
+      const currentPath = current.pathname + current.search + current.hash;
+      const currentState = currentHistoryStateRef.current;
+      const isBackNavigation = Number.isInteger(currentState?.idx) &&
+        Number.isInteger(event.state?.idx) && event.state.idx < currentState.idx;
+
+      event.stopImmediatePropagation();
+      window.history.pushState(currentState, "", currentPath);
+      guard.request(() => {
+        if (isBackNavigation) {
+          allowNextPopRef.current = true;
+          window.history.back();
+        } else {
+          navigate(target, { replace: true });
+        }
+      });
+    };
+
+    window.addEventListener("popstate", guardBrowserHistory, true);
+    return () => window.removeEventListener("popstate", guardBrowserHistory, true);
+  }, [navigate]);
 
   let page = <GetStartedPage firstName={firstName} />;
-  if (pageKey === "builder") page = <ResumeBuilder />;
+  if (pageKey === "builder") page = <ResumeBuilder registerNavigationGuard={registerResumeNavigationGuard} />;
   if (pageKey === "templates") page = <Templates />;
   if (pageKey === "faq") page = <FAQ dashboardMode />;
   if (pageKey === "contact") page = <ContactUs dashboardMode />;
 
   return (
-    <div className={"dashboard-shell" + (mobileNavOpen ? " dashboard-nav-open" : "")}>
+    <div
+      className={"dashboard-shell" + (mobileNavOpen ? " dashboard-nav-open" : "")}
+      onClickCapture={handleDashboardLinkCapture}
+    >
       <aside className="dashboard-sidebar" aria-label="Dashboard navigation">
         <Link className="dashboard-brand" to="/dashboard" onClick={closeMobileNav}>
           <img className="dashboard-brand-mark" src="/resumemeup-mark.svg" alt="" aria-hidden="true" />
@@ -132,7 +220,7 @@ const Dashboard = () => {
             <strong>{user?.name || "Your account"}</strong>
             <span>{user?.email || "Signed in"}</span>
           </span>
-          <button className="dashboard-logout-button" type="button" aria-label="Log out" title="Log out" onClick={() => setLogoutOpen(true)}>
+          <button className="dashboard-logout-button" type="button" aria-label="Log out" title="Log out" onClick={requestLogout}>
             <span>Log out</span>
           </button>
         </div>
@@ -195,7 +283,7 @@ const Dashboard = () => {
                 <button
                   className="dashboard-profile-logout"
                   type="button"
-                  onClick={() => setLogoutOpen(true)}
+                  onClick={requestLogout}
                 >
                   Log out
                 </button>

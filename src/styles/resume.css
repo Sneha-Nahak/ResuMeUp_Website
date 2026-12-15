@@ -28,19 +28,6 @@ body {
     box-shadow: var(--shadow-hover);
 }
 
-.resume-builder-container h2 {
-    text-align: center;
-      color: var(--text-primary);
-    font-size: 2.2rem;
-    margin-bottom: 2rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    border-bottom: 4px solid var(--color-accent);
-    display: block;
-    padding-bottom: 0.8rem;
-    text-transform: uppercase;
-}
-
 section {
     margin-bottom: 2.5rem;
     padding-top: 0.5rem;
@@ -64,6 +51,9 @@ section h3::before {
     top: 50%;
     transform: translateY(-50%);
 }
+
+.resume-step-fieldset > section > h3 { padding-left: 0; }
+.resume-step-fieldset > section > h3::before { content: none; }
 
 hr {
     border: 0;
@@ -96,6 +86,26 @@ hr {
     min-height: 100px;
 }
 
+.resume-current-role {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 0.55rem;
+    color: #536257;
+    font-size: 0.9rem;
+}
+.resume-builder-container .resume-current-role input {
+    flex: 0 0 1.1rem;
+    width: 1.1rem;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    min-height: 1.1rem;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--color-accent);
+    box-shadow: none;
+}
+
 input,
 textarea {
     display: block;
@@ -116,6 +126,145 @@ textarea:focus {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px var(--bg-accent-subtle), inset 0 1px 3px color-mix(in srgb, var(--bg-dark) 5%, transparent);
     background-color: var(--bg-surface);
+}
+
+.resume-builder-container .resume-month-picker-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 3.2rem;
+    margin: 0;
+    padding: 0.9rem 1rem;
+    color: var(--text-primary) !important;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius);
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--bg-dark) 5%, transparent);
+    font: inherit;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: left;
+}
+.resume-builder-container .resume-month-picker-trigger:hover {
+    color: var(--text-primary) !important;
+    background: var(--bg-surface) !important;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--bg-accent-subtle);
+    transform: none;
+}
+.resume-builder-container .resume-month-picker-trigger:disabled {
+    color: #657269 !important;
+    background: color-mix(in srgb, var(--bg-canvas) 55%, var(--bg-surface)) !important;
+    border-color: var(--border-subtle);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 1;
+}
+.resume-builder-container .resume-month-picker-trigger:disabled svg {
+    color: color-mix(in srgb, var(--color-accent) 50%, var(--text-secondary));
+}
+.resume-month-picker-trigger .is-placeholder { color: #77847b; }
+.resume-month-picker-trigger svg {
+    width: clamp(1rem, 0.9rem + 0.25vw, 1.1rem);
+    height: clamp(1rem, 0.9rem + 0.25vw, 1.1rem);
+    flex: 0 0 auto;
+    color: var(--color-accent);
+}
+.resume-month-picker-popover .MuiPopover-paper {
+    overflow: visible;
+    background: transparent;
+    border-radius: 12px;
+    box-shadow: none;
+}
+.resume-month-picker-panel {
+    box-sizing: border-box;
+    width: min(19rem, calc(100vw - 32px));
+    padding: 1rem;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: var(--shadow-hover);
+    font-family: inherit;
+}
+.resume-month-picker-year {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    text-align: center;
+}
+.resume-month-picker-panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    color: var(--text-primary) !important;
+    border: 1px solid transparent;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.resume-month-picker-year button {
+    width: clamp(2rem, 1.8rem + 0.6vw, 2.25rem);
+    height: clamp(2rem, 1.8rem + 0.6vw, 2.25rem);
+    padding: 0;
+    color: var(--color-accent) !important;
+    background: transparent !important;
+    border-radius: 50%;
+}
+.resume-month-picker-year button:hover {
+    color: var(--color-accent) !important;
+    background: var(--bg-accent-subtle) !important;
+    transform: none;
+}
+.resume-month-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+.resume-month-picker-grid button {
+    width: 100%;
+    height: clamp(2.25rem, 2.1rem + 0.4vw, 2.4rem);
+    padding: 0.25rem;
+    background: var(--bg-canvas) !important;
+    border-radius: 8px;
+}
+.resume-month-picker-grid button:hover {
+    background: var(--bg-accent-subtle) !important;
+    border-color: var(--color-accent);
+    transform: none;
+}
+.resume-month-picker-grid button.is-selected,
+.resume-month-picker-grid button.is-selected:hover {
+    color: white !important;
+    background: var(--color-accent) !important;
+    border-color: var(--color-accent);
+}
+.resume-month-picker-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+}
+.resume-month-picker-footer button {
+    height: clamp(2rem, 1.8rem + 0.5vw, 2.25rem);
+    padding: 0 0.5rem;
+    color: var(--color-accent) !important;
+    background: transparent !important;
+    border-radius: 6px;
+    font-size: 0.82rem;
+}
+.resume-month-picker-footer button:hover {
+    background: var(--bg-accent-subtle) !important;
+    transform: none;
 }
 
 section:first-of-type .input-group {
@@ -385,13 +534,13 @@ button:hover {
 @media (max-width: 550px) {
     .resume-builder-container {
         width: 100%;
+        box-sizing: border-box;
         margin: 2rem auto;
         padding: 1rem;
         border-radius: 0;
     }
-    .resume-builder-container h2 {
-        font-size: 1.8rem;
-    }
+    .resume-builder-container input,
+    .resume-builder-container textarea { box-sizing: border-box; }
     .resume-preview {
         padding: 1rem;
     }
@@ -434,10 +583,24 @@ button:hover {
     body {
         background-color: #fff !important;
     }
-    .resume-builder-container > :not(#resume-preview) {
+    .resume-builder-container > :not(.resume-workflow) {
+        display: none !important;
+    }
+    .resume-workflow { display: block !important; }
+    .resume-workflow > :not(.resume-workflow-content) {
+        display: none !important;
+    }
+    .resume-workflow-content > :not(.resume-review-step) {
+        display: none !important;
+    }
+    .resume-review-step {
+        display: block !important;
+    }
+    .resume-review-step > :not(.resume-preview) {
         display: none !important;
     }
     .resume-builder-container,
+    .resume-review-step,
     .resume-preview {
         box-shadow: none !important;
         border: none !important;
@@ -528,4 +691,396 @@ button:hover {
     padding: 0 1rem;
     font-size: 1rem;
     letter-spacing: 0;
+}
+
+
+.resume-save-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin: -0.5rem 0 1.5rem;
+}
+.resume-save-status {
+    margin-right: auto;
+    color: #657269;
+    font-size: 0.85rem;
+}
+.resume-save-status.is-saving,
+.resume-save-status.is-unsaved { color: #8a6417; }
+.resume-save-status.is-error { color: #a33636; }
+.resume-step-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.resume-step-fieldset section[hidden],
+.resume-review-step[hidden] { display: none !important; }
+.resume-workflow { display: block; }
+.resume-workflow-content { min-width: 0; }
+.resume-builder-steps {
+    --resume-step-marker-size: clamp(2rem, 1.9rem + 0.5vw, 2.5rem);
+    --resume-step-connector-offset: clamp(1rem, 0.95rem + 0.25vw, 1.25rem);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+}
+.resume-builder-steps::before {
+    position: absolute;
+    top: var(--resume-step-connector-offset);
+    right: 8.3333%;
+    left: 8.3333%;
+    height: 2px;
+    background: #dce7de;
+    content: "";
+}
+.resume-builder-steps li {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #78847b;
+    text-align: center;
+}
+.resume-builder-steps li.is-complete:not(:last-child)::after {
+    position: absolute;
+    z-index: -1;
+    top: var(--resume-step-connector-offset);
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--color-accent);
+    content: "";
+}
+.resume-builder-container .resume-step-marker {
+    display: grid;
+    position: relative;
+    z-index: 2;
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0;
+    place-items: center;
+    color: #6d7c71 !important;
+    background: #f1f5f2 !important;
+    border: 1px solid #dce7de;
+    border-radius: 50%;
+    box-shadow: none;
+    font-size: 0.78rem;
+    line-height: 1;
+}
+.resume-builder-container .resume-step-marker:hover {
+    transform: none;
+    box-shadow: none;
+}
+.resume-builder-steps li.is-complete > .resume-step-marker,
+.resume-builder-steps li.is-active > .resume-step-marker {
+    color: white !important;
+    background: var(--color-accent) !important;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--bg-accent-subtle);
+}
+.resume-builder-steps li.is-locked > .resume-step-marker,
+.resume-builder-steps li.is-locked > .resume-step-marker:hover {
+    color: #9ba69e !important;
+    background: #f1f5f2 !important;
+    border-color: #e2e9e3;
+    cursor: not-allowed;
+}
+.resume-builder-steps li.is-available > .resume-step-marker {
+    color: var(--color-accent) !important;
+    background: var(--bg-surface) !important;
+    border-color: var(--color-accent);
+}
+.resume-builder-steps li.is-available > .resume-step-marker:hover {
+    background: var(--bg-accent-subtle) !important;
+}
+.resume-builder-container .resume-step-marker:disabled { opacity: 1; }
+.resume-builder-steps li.is-locked { color: #9ba69e; }
+.resume-builder-steps li.is-active { color: var(--color-accent); font-weight: 700; }
+.resume-builder-steps small { font-size: 0.78rem; }
+.resume-step-hint {
+    margin: 0 0 1rem;
+    color: #657269;
+    font-size: 0.85rem;
+}
+.resume-step-errors {
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 1rem;
+    color: #8b3333;
+    background: #fff5f4;
+    border: 1px solid #efceca;
+    border-radius: var(--border-radius);
+    font-size: 0.85rem;
+}
+.resume-step-errors ul { margin: 0.35rem 0 0 1.2rem; }
+.resume-step-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+.resume-step-navigation { margin: 0 0 1.5rem; }
+.resume-step-navigation .pdf-btn { margin-top: 0; }
+.resume-builder-container .resume-retry-button {
+    width: auto;
+    min-width: 5rem;
+    background: transparent !important;
+    color: var(--color-accent) !important;
+    border: 1px solid var(--border-subtle);
+    box-shadow: none;
+}
+.resume-builder-container .resume-save-button { min-width: 10rem; }
+.resume-builder-container .add-btn {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.resume-builder-container .resume-back-button {
+    background: transparent !important;
+    color: var(--color-accent) !important;
+    border: 1px solid var(--color-accent);
+    box-shadow: none;
+}
+.resume-builder-container .resume-back-button:hover {
+    background: var(--bg-accent-subtle) !important;
+    color: var(--color-accent) !important;
+}
+
+@media (max-width: 700px) {
+    .resume-save-bar { flex-wrap: wrap; }
+    .resume-save-status { flex: 1 1 100%; }
+}
+
+@media (max-width: 420px) {
+    .resume-builder-container .resume-step-navigation { gap: 0.5rem; }
+    .resume-builder-container .resume-step-navigation button {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        padding: 0 0.4rem;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .resume-builder-steps { padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+    .resume-builder-steps li { gap: 0; }
+    .resume-builder-steps small { display: none; }
+    .resume-builder-steps li.is-active small {
+        position: absolute;
+        top: calc(100% + 0.25rem);
+        left: 50%;
+        display: block;
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+}
+
+.resume-builder-container button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+@media screen {
+    .resume-builder-container {
+        font-size: clamp(0.9rem, 0.84rem + 0.2vw, 1rem);
+    }
+    .resume-builder-container input,
+    .resume-builder-container textarea {
+        padding: clamp(0.7rem, 0.65rem + 0.45vw, 0.9rem) clamp(0.75rem, 0.65rem + 0.7vw, 1rem);
+        font-size: clamp(0.88rem, 0.82rem + 0.2vw, 1rem);
+    }
+    .resume-builder-container textarea {
+        min-height: clamp(6rem, 5rem + 3vw, 7.5rem);
+    }
+    .resume-current-role { font-size: clamp(0.82rem, 0.78rem + 0.2vw, 0.95rem); }
+    .resume-step-fieldset > section > h3 {
+        margin-bottom: clamp(0.9rem, 0.75rem + 0.8vw, 1.5rem);
+        font-size: clamp(1.15rem, 1rem + 0.8vw, 1.6rem);
+    }
+    .resume-builder-container button {
+        width: min(10rem, 100%);
+        height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        min-height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        padding-inline: clamp(0.65rem, 0.5rem + 0.4vw, 1rem);
+        font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem);
+    }
+    .resume-builder-container .delete-btn,
+    .resume-builder-container .skill-input-group .delete-btn {
+        width: clamp(7rem, 6rem + 8vw, 10rem);
+        min-width: 0;
+    }
+    .resume-builder-container .resume-save-button {
+        min-width: clamp(7rem, 6.5rem + 6vw, 10rem);
+    }
+    .resume-builder-container .resume-retry-button {
+        min-width: clamp(4.5rem, 4rem + 1vw, 5rem);
+    }
+    .resume-builder-container .pdf-btn {
+        width: clamp(8rem, 7.5rem + 5vw, 10rem);
+    }
+    .resume-builder-container .add-btn {
+        width: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        min-width: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        min-height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.6rem);
+    }
+    .resume-builder-container .resume-step-marker {
+        width: var(--resume-step-marker-size);
+        min-width: var(--resume-step-marker-size);
+        height: var(--resume-step-marker-size);
+        min-height: var(--resume-step-marker-size);
+        font-size: clamp(0.72rem, 0.68rem + 0.2vw, 0.82rem);
+    }
+    .resume-builder-steps::before,
+    .resume-builder-steps li.is-complete:not(:last-child)::after {
+        top: var(--resume-step-connector-offset);
+    }
+    .resume-builder-container .resume-month-picker-trigger {
+        min-height: clamp(2.75rem, 2.55rem + 0.65vw, 3.2rem);
+        font-size: clamp(0.88rem, 0.82rem + 0.2vw, 1rem);
+    }
+    .resume-builder-container .resume-step-navigation button {
+        font-size: clamp(0.82rem, 0.78rem + 0.22vw, 0.95rem);
+    }
+    .resume-save-status,
+    .resume-step-hint,
+    .resume-step-errors {
+        font-size: clamp(0.78rem, 0.74rem + 0.16vw, 0.88rem);
+    }
+    .resume-builder-steps small {
+        font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.82rem);
+    }
+    .resume-month-picker-panel {
+        padding: clamp(0.75rem, 0.7rem + 0.3vw, 1rem);
+        font-size: clamp(0.85rem, 0.8rem + 0.2vw, 0.95rem);
+    }
+    .resume-month-picker-panel button {
+        font-size: clamp(0.78rem, 0.72rem + 0.2vw, 0.9rem);
+    }
+    .resume-preview {
+        margin-top: clamp(1rem, 0.8rem + 1vw, 3rem);
+        padding: clamp(1rem, 0.9rem + 1.3vw, 3rem) clamp(1rem, 0.85rem + 1.3vw, 2.5rem);
+    }
+    .resume-preview h2 {
+        font-size: clamp(1.4rem, 1.2rem + 0.75vw, 1.67rem);
+    }
+    .resume-preview p,
+    .resume-preview p:last-of-type,
+    .resume-preview li,
+    .resume-preview li strong,
+    .resume-preview .skill-list {
+        font-size: clamp(0.75rem, 0.7rem + 0.15vw, 0.83rem);
+    }
+    .resume-preview section h3 {
+        font-size: clamp(0.9rem, 0.82rem + 0.25vw, 1rem);
+    }
+}
+
+.resume-unsaved-overlay {
+    position: fixed;
+    z-index: 3000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--bg-dark) 62%, transparent);
+    backdrop-filter: blur(3px);
+}
+.resume-unsaved-dialog {
+    width: min(100%, 28rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1rem;
+    box-shadow: 0 18px 50px color-mix(in srgb, var(--bg-dark) 24%, transparent);
+}
+.resume-unsaved-dialog h2 {
+    margin: 0 0 0.6rem;
+    color: var(--text-primary);
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem);
+}
+.resume-unsaved-dialog p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+.resume-unsaved-dialog .resume-unsaved-error {
+    margin-top: 0.75rem;
+    color: #a33636;
+    font-size: 0.88rem;
+}
+.resume-unsaved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.4rem;
+}
+.resume-unsaved-actions button {
+    width: auto;
+    min-height: 2.65rem;
+    margin: 0;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    box-shadow: none;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.resume-unsaved-actions .resume-unsaved-save {
+    color: var(--bg-surface);
+    background: var(--color-accent);
+}
+.resume-unsaved-actions .resume-unsaved-save:hover {
+    color: var(--text-primary);
+    background: var(--color-accent-hover);
+}
+.resume-unsaved-actions .resume-unsaved-stay {
+    color: var(--color-accent);
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+}
+.resume-unsaved-actions .resume-unsaved-stay:hover {
+    background: var(--bg-accent-subtle);
+}
+.resume-unsaved-actions .resume-unsaved-leave {
+    color: var(--text-secondary);
+    background: transparent;
+}
+.resume-unsaved-actions .resume-unsaved-leave:hover {
+    color: var(--text-primary);
+    background: var(--bg-canvas);
+}
+.resume-unsaved-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+@media (max-width: 550px) {
+    .resume-unsaved-actions { flex-direction: column; }
+    .resume-unsaved-actions button { width: 100%; }
 }

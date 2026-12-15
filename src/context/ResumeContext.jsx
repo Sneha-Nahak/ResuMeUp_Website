@@ -10,15 +10,17 @@ export const ResumeProvider = ({ children }) => {
     phone: "",
     address: "",
     summary: "",
+    linkedinLink: "",
+    githubLink: "",
   });
 
   // ----- EDUCATION -----
   const [education, setEducation] = useState([
-    { school: "", degree: "", year: "" },
+    { school: "", degree: "", startYear: "", endYear: "" },
   ]);
 
   const addEducation = () =>
-    setEducation([...education, { school: "", degree: "", year: "" }]);
+    setEducation([...education, { school: "", degree: "", startYear: "", endYear: "" }]);
   const removeEducation = (index) =>
     setEducation(education.filter((_, i) => i !== index));
 
