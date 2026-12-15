@@ -62,7 +62,6 @@
   font-family: "Bricolage Grotesque", sans-serif;
   font-size: clamp(2rem, calc(1.6rem + 3.2vw), 4.5rem);
   font-weight: 750;
-  letter-spacing: -0.045em;
   line-height: 1.05;
   text-align: center;
 }
