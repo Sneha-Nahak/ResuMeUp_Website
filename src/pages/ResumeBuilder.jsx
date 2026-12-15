@@ -1,19 +1,256 @@
 import { useContext, useRef, useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ResumeContext } from "../context/ResumeContext";
-import FeedbackDialog from "../components/FeedbackDialog.jsx";
 import { useReactToPrint } from "react-to-print";
+import MonthYearPicker from "../components/MonthYearPicker";
 import "../styles/resume.css";
 
 const BACKEND_SAVE_URL = import.meta.env.VITE_BACKEND_API_URL;
-const BACKEND_FETCH_URL = BACKEND_SAVE_URL
-  ? BACKEND_SAVE_URL.replace("/save", "/fetch")
+const BACKEND_RESUME_URL = BACKEND_SAVE_URL
+  ? `${BACKEND_SAVE_URL.replace(/\/(?:save|fetch|autosave)\/?$/, "").replace(/\/+$/, "")}/`
   : "";
+const BACKEND_FETCH_URL = BACKEND_RESUME_URL;
+const AUTOSAVE_DEBOUNCE_MS = 6500;
+const PROTECTED_RESUME_FIELDS = new Set(["_id", "user", "createdAt", "updatedAt"]);
+
+const stripProtectedResumeFields = (value) => {
+  if (Array.isArray(value)) return value.map(stripProtectedResumeFields);
+  if (!value || typeof value !== "object") return value;
+
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([field]) => !PROTECTED_RESUME_FIELDS.has(field))
+      .map(([field, nestedValue]) => [field, stripProtectedResumeFields(nestedValue)])
+  );
+};
+
+const getChangedResumeFields = (resumeData, savedSnapshot) => {
+  let savedData = {};
+  try {
+    savedData = savedSnapshot ? JSON.parse(savedSnapshot) : {};
+  } catch {
+    savedData = {};
+  }
+
+  return Object.fromEntries(
+    Object.entries(resumeData)
+      .filter(([field]) => !PROTECTED_RESUME_FIELDS.has(field))
+      .map(([field, value]) => [field, stripProtectedResumeFields(value)])
+      .filter(([field, value]) => JSON.stringify(value) !== JSON.stringify(stripProtectedResumeFields(savedData[field])))
+  );
+};
+
+const getRetryAfterMs = (response) => {
+  const retryAfter = response.headers.get("Retry-After");
+  if (!retryAfter) return 0;
+
+  const seconds = Number(retryAfter);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+
+  const retryAt = Date.parse(retryAfter);
+  return Number.isNaN(retryAt) ? 0 : Math.max(0, retryAt - Date.now());
+};
+
+const getSavedTimestamp = (updatedAt) => {
+  const timestamp = Date.parse(updatedAt || "");
+  return Number.isNaN(timestamp) ? Date.now() : timestamp;
+};
 
 // Share a pending request across StrictMode effect replays and briefly cache an expected empty-resume response.
 const resumeFetchCache = new Map();
 const RESUME_MISSING_CACHE_TTL_MS = 60_000;
 
-const ResumeBuilder = () => {
+const RESUME_STEPS = [
+  { label: "Contact" },
+  { label: "Education" },
+  { label: "Experience" },
+  { label: "Skills" },
+  { label: "Projects" },
+  { label: "Review" },
+];
+
+const EMPTY_PERSONAL_INFO = {
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
+  summary: "",
+  linkedinLink: "",
+  githubLink: "",
+};
+
+const RESUME_FIELD_LABELS = {
+  school: "school or college",
+  degree: "degree",
+  startYear: "start date",
+  endYear: "end date",
+  startMonthYear: "start month/year",
+  endMonthYear: "end month/year",
+  company: "company",
+  position: "position",
+  description: "description",
+  title: "project title",
+};
+
+const hasValue = (value) => typeof value === "boolean"
+  ? value
+  : String(value ?? "").trim().length > 0;
+
+const EXPERIENCE_MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+const formatMonthYear = (value) => {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
+  return match
+    ? `${EXPERIENCE_MONTHS[Number(match[2]) - 1]?.slice(0, 3) || ""} ${match[1]}`.trim()
+    : "";
+};
+
+const buildExperienceDuration = ({ startMonthYear, endMonthYear, currentlyWorking }) => {
+  const start = formatMonthYear(startMonthYear);
+  const end = currentlyWorking ? "Present" : formatMonthYear(endMonthYear);
+  return start && end ? `${start} - ${end}` : "";
+};
+
+const parseExperienceDuration = (duration = "") => {
+  const text = String(duration);
+  const dates = [...text.matchAll(/\b(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?\b/g)]
+    .map((match) => `${match[1]}-${match[2]}`);
+
+  if (!dates.length) {
+    for (const match of text.matchAll(/\b([a-z]{3,9})\s+(\d{4})\b/gi)) {
+      const monthIndex = EXPERIENCE_MONTHS.findIndex((month) =>
+        month.toLowerCase().startsWith(match[1].slice(0, 3).toLowerCase())
+      );
+      if (monthIndex >= 0) {
+        dates.push(`${match[2]}-${String(monthIndex + 1).padStart(2, "0")}`);
+      }
+    }
+  }
+
+  return {
+    startMonthYear: dates[0] || "",
+    endMonthYear: dates[1] || "",
+    currentlyWorking: /\b(present|current|currently|now)\b/i.test(text),
+  };
+};
+
+const normalizeExperienceEntry = (entry) => {
+  const parsedDates = parseExperienceDuration(entry.duration);
+  const normalized = {
+    ...entry,
+    startMonthYear: entry.startMonthYear || parsedDates.startMonthYear,
+    endMonthYear: entry.endMonthYear || parsedDates.endMonthYear,
+    currentlyWorking: typeof entry.currentlyWorking === "boolean"
+      ? entry.currentlyWorking
+      : parsedDates.currentlyWorking,
+  };
+  return {
+    ...normalized,
+    duration: buildExperienceDuration(normalized) || entry.duration || "",
+  };
+};
+
+const normalizeResumeData = (data = {}) => ({
+  personalInfo: { ...EMPTY_PERSONAL_INFO, ...(data.personalInfo || {}) },
+  education: Array.isArray(data.education)
+    ? data.education.map((entry) => ({
+        ...entry,
+        startYear: entry.startYear || "",
+        endYear: entry.endYear || entry.year || "",
+      }))
+    : [],
+  experience: Array.isArray(data.experience)
+    ? data.experience.map(normalizeExperienceEntry)
+    : [],
+  projects: Array.isArray(data.projects) ? data.projects : [],
+  skills: Array.isArray(data.skills) ? data.skills : [],
+});
+
+const hasAnyFieldValue = (entry, fields) => fields.some((field) => hasValue(entry?.[field]));
+
+const getPersistableResumeData = (data) => ({
+  personalInfo: stripProtectedResumeFields(data.personalInfo || EMPTY_PERSONAL_INFO),
+  education: (data.education || [])
+    .filter((entry) => hasAnyFieldValue(entry, ["school", "degree", "startYear", "endYear", "year"]))
+    .map(stripProtectedResumeFields),
+  experience: (data.experience || [])
+    .filter((entry) => hasAnyFieldValue(entry, [
+      "company", "position", "duration", "startMonthYear", "endMonthYear", "currentlyWorking", "description",
+    ]))
+    .map(stripProtectedResumeFields),
+  projects: (data.projects || [])
+    .filter((entry) => hasAnyFieldValue(entry, ["title", "description", "githubLink", "liveLink", "otherLink"]))
+    .map(stripProtectedResumeFields),
+  skills: (data.skills || []).filter(hasValue),
+});
+
+const EMPTY_RESUME_SNAPSHOT = JSON.stringify(getPersistableResumeData({
+  personalInfo: EMPTY_PERSONAL_INFO,
+  education: [{ school: "", degree: "", startYear: "", endYear: "" }],
+  experience: [{ company: "", position: "", duration: "", description: "" }],
+  projects: [{ title: "", description: "", githubLink: "", liveLink: "", otherLink: "" }],
+  skills: [""],
+}));
+
+const validateResumeStep = (step, data) => {
+  if (step === 0) {
+    const errors = [];
+    const name = hasValue(data.personalInfo.name);
+    const email = String(data.personalInfo.email || "").trim();
+    const phone = hasValue(data.personalInfo.phone);
+
+    if (!name) errors.push("Enter your full name.");
+    if (!email && !phone) errors.push("Enter an email address or phone number.");
+    else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.push("Enter a valid email address or clear it and use your phone number.");
+    }
+    return errors;
+  }
+
+  const specs = {
+    1: { key: "education", label: "Education", fields: ["school", "degree", "startYear", "endYear"] },
+    2: { key: "experience", label: "Experience", fields: ["company", "position", "startMonthYear", "description"] },
+    4: { key: "projects", label: "Project", fields: ["title", "description"] },
+  };
+  const spec = specs[step];
+  if (!spec) return [];
+
+  return data[spec.key].flatMap((entry, index) => {
+    if (!Object.values(entry).some(hasValue)) return [];
+    const missing = spec.fields.filter((field) => !hasValue(entry[field]));
+    if (step === 2 && !entry.currentlyWorking && !hasValue(entry.endMonthYear)) {
+      missing.push("endMonthYear");
+    }
+    return missing.length
+      ? [spec.label + " " + (index + 1) + ": complete " + missing.map((field) => RESUME_FIELD_LABELS[field] || field).join(", ") + "."]
+      : [];
+  });
+};
+
+const stepHasContent = (step, data) => {
+  const keys = { 1: "education", 2: "experience", 3: "skills", 4: "projects" };
+  const entries = data[keys[step]] || [];
+  return entries.some((entry) =>
+    typeof entry === "string"
+      ? hasValue(entry)
+      : Object.values(entry).some(hasValue)
+  );
+};
+
+const isResumeStepComplete = (step, data, skippedSteps) => {
+  if (step === RESUME_STEPS.length - 1) {
+    return RESUME_STEPS.slice(0, -1).every((_, index) =>
+      isResumeStepComplete(index, data, skippedSteps)
+    );
+  }
+  if (validateResumeStep(step, data).length) return false;
+  return step === 0 || stepHasContent(step, data) || skippedSteps.has(step);
+};
+
+const ResumeBuilder = ({ registerNavigationGuard }) => {
   const {
     personalInfo,
     setPersonalInfo,
@@ -37,21 +274,44 @@ const ResumeBuilder = () => {
 
   const resumeRef = useRef(null);
   const [hasPreviousData, setHasPreviousData] = useState(false);
-  const [feedback, setFeedback] = useState(null);
-
-  const showFeedback = useCallback((message, severity = "info") => {
-    setFeedback({ message, severity });
-  }, []);
-
-  const closeFeedback = useCallback(() => setFeedback(null), []);
+  const [resumeLoadState, setResumeLoadState] = useState("loading");
+  const [saveStatus, setSaveStatus] = useState("loading");
+  const [lastSavedAt, setLastSavedAt] = useState(null);
+  const [retryAfterUntil, setRetryAfterUntil] = useState(0);
+  const [activeStep, setActiveStep] = useState(0);
+  const [maxUnlockedStep, setMaxUnlockedStep] = useState(0);
+  const [skippedSteps, setSkippedSteps] = useState(() => new Set());
+  const [stepErrors, setStepErrors] = useState([]);
+  const [unsavedPromptOpen, setUnsavedPromptOpen] = useState(false);
+  const [autosaveRetry, setAutosaveRetry] = useState(0);
+  const resumeSaveInFlightRef = useRef(false);
+  const pendingAutosaveRef = useRef(false);
+  const retryAfterRef = useRef(0);
+  const lastSavedSnapshotRef = useRef(EMPTY_RESUME_SNAPSHOT);
+  const pendingNavigationRef = useRef(null);
+  const resumeData = { personalInfo, education, experience, projects, skills };
+  const resumeSnapshot = JSON.stringify(getPersistableResumeData(resumeData));
+  const resumeDataRef = useRef(resumeData);
+  const resumeSnapshotRef = useRef(resumeSnapshot);
+  const isResumeDirty = resumeLoadState !== "loading" && resumeSnapshot !== lastSavedSnapshotRef.current;
+  const isResumeDirtyRef = useRef(isResumeDirty);
+  resumeDataRef.current = resumeData;
+  resumeSnapshotRef.current = resumeSnapshot;
+  isResumeDirtyRef.current = isResumeDirty;
 
   const fetchResumeData = useCallback(async () => {
     const token = localStorage.getItem("token");
 
-    if (!token) return;
+    if (!token) {
+      setResumeLoadState("unavailable");
+      setSaveStatus("unavailable");
+      return;
+    }
 
     if (!BACKEND_FETCH_URL) {
       console.error("Backend FETCH URL is not defined.");
+      setResumeLoadState("unavailable");
+      setSaveStatus("unavailable");
       return;
     }
 
@@ -60,6 +320,10 @@ const ResumeBuilder = () => {
 
     if (cachedEntry?.status === "found") {
       setHasPreviousData(true);
+      lastSavedSnapshotRef.current = cachedEntry.snapshot || resumeSnapshotRef.current;
+      if (cachedEntry.updatedAt) setLastSavedAt(getSavedTimestamp(cachedEntry.updatedAt));
+      setResumeLoadState("ready");
+      setSaveStatus("saved");
       return;
     }
 
@@ -68,6 +332,9 @@ const ResumeBuilder = () => {
       now - cachedEntry.checkedAt < RESUME_MISSING_CACHE_TTL_MS
     ) {
       setHasPreviousData(false);
+      lastSavedSnapshotRef.current = EMPTY_RESUME_SNAPSHOT;
+      setResumeLoadState("ready");
+      setSaveStatus("ready");
       return;
     }
 
@@ -115,6 +382,12 @@ const ResumeBuilder = () => {
           } else {
             entry.status = result.status;
             entry.checkedAt = Date.now();
+            if (result.status === "found") {
+              entry.snapshot = JSON.stringify(
+                getPersistableResumeData(normalizeResumeData(result.resumeData))
+              );
+              entry.updatedAt = result.resumeData.updatedAt;
+            }
             entry.promise = null;
           }
         }
@@ -128,95 +401,254 @@ const ResumeBuilder = () => {
     // A successful save can finish while this read is still in flight.
     if (currentEntry !== entry && currentEntry?.status === "found") {
       setHasPreviousData(true);
+      lastSavedSnapshotRef.current = currentEntry.snapshot || resumeSnapshotRef.current;
+      if (currentEntry.updatedAt) setLastSavedAt(getSavedTimestamp(currentEntry.updatedAt));
+      setResumeLoadState("ready");
+      setSaveStatus("saved");
       return;
     }
 
     if (result.status === "found") {
-      const fetchedData = result.resumeData;
-      setPersonalInfo(fetchedData.personalInfo || {});
-      setEducation(fetchedData.education || []);
-      setExperience(fetchedData.experience || []);
-      setProjects(fetchedData.projects || []);
-      setSkills(fetchedData.skills || []);
+      const fetchedData = normalizeResumeData(result.resumeData);
+      setPersonalInfo(fetchedData.personalInfo);
+      setEducation(fetchedData.education);
+      setExperience(fetchedData.experience);
+      setProjects(fetchedData.projects);
+      setSkills(fetchedData.skills);
+      lastSavedSnapshotRef.current = JSON.stringify(getPersistableResumeData(fetchedData));
       setHasPreviousData(true);
+      setResumeLoadState("ready");
+      setSaveStatus("saved");
+      setLastSavedAt(getSavedTimestamp(result.resumeData.updatedAt));
       console.log("Resume data loaded successfully!");
     } else if (result.status === "missing") {
       setHasPreviousData(false);
+      lastSavedSnapshotRef.current = EMPTY_RESUME_SNAPSHOT;
+      setResumeLoadState("ready");
+      setSaveStatus("ready");
       if (!entry.noticeShown) {
         entry.noticeShown = true;
         console.info("No previous resume data found for this user.");
       }
+    } else {
+      setResumeLoadState("error");
+      setSaveStatus("error");
     }
-  }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills, showFeedback]);
+  }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills]);
 
   useEffect(() => {
     fetchResumeData();
   }, [fetchResumeData]);
 
   const saveToBackend = useCallback(
-    async () => {
+    async (dataToSave = resumeDataRef.current) => {
       if (!BACKEND_SAVE_URL) {
         console.error("Backend URL is not defined in the environment variables.");
-        showFeedback("Configuration Error: Backend save path is missing.", "error");
+        setSaveStatus("unavailable");
         return false;
       }
 
       const token = localStorage.getItem("token");
 
       if (!token) {
-        showFeedback("You must be logged in to save your resume.", "warning");
+        console.error("Cannot save resume without an authentication token.");
+        setSaveStatus("error");
         return false;
       }
 
-      const resumeData = {
-        personalInfo,
-        education,
-        experience,
-        projects,
-        skills,
-      };
+      if (Date.now() < retryAfterRef.current) {
+        setSaveStatus("error");
+        return false;
+      }
 
+      if (resumeSaveInFlightRef.current) {
+        pendingAutosaveRef.current = true;
+        return null;
+      }
+
+      const snapshot = JSON.stringify(getPersistableResumeData(dataToSave));
       const method = hasPreviousData ? "PUT" : "POST";
-      const url = BACKEND_SAVE_URL;
+      resumeSaveInFlightRef.current = true;
+      setSaveStatus("saving");
 
       try {
-        const response = await fetch(url, {
-          method: method,
+        const response = await fetch(BACKEND_SAVE_URL, {
+          method,
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: "Bearer " + token,
           },
-          body: JSON.stringify(resumeData),
+          body: JSON.stringify(dataToSave),
         });
+        const responseData = await response.json().catch(() => ({}));
 
-        if (response.ok) {
-          resumeFetchCache.set(token, { status: "found", checkedAt: Date.now() });
-          setHasPreviousData(true);
-          console.log(
-            `Resume data ${method === "PUT" ? "updated" : "saved"} successfully!`
-          );
-          showFeedback("Progress saved successfully!", "success");
-          return true;
-        } else if (response.status === 401 || response.status === 403) {
-          showFeedback("Authentication failed. Please log in again.", "error");
-          return false;
-        } else {
+        if (!response.ok) {
+          if (response.status === 429) {
+            const retryAt = Date.now() + getRetryAfterMs(response);
+            retryAfterRef.current = Math.max(retryAfterRef.current, retryAt);
+            setRetryAfterUntil(retryAfterRef.current);
+            pendingAutosaveRef.current = true;
+          }
           console.error(
             "Failed to save resume data:",
             response.status,
             response.statusText
           );
-          showFeedback("Error saving resume data. Please check the console.", "error");
+          setSaveStatus("error");
           return false;
         }
+
+        resumeFetchCache.set(token, {
+          status: "found",
+          checkedAt: Date.now(),
+          snapshot,
+          updatedAt: responseData.updatedAt,
+        });
+        setHasPreviousData(true);
+        lastSavedSnapshotRef.current = snapshot;
+        setLastSavedAt(getSavedTimestamp(responseData.updatedAt));
+        retryAfterRef.current = 0;
+        setRetryAfterUntil(0);
+        setSaveStatus(resumeSnapshotRef.current === snapshot ? "saved" : "unsaved");
+        return true;
       } catch (error) {
         console.error("Error connecting to backend:", error);
-        showFeedback("Network error while saving. Please try again.", "error");
+        setSaveStatus("error");
         return false;
+      } finally {
+        resumeSaveInFlightRef.current = false;
+        if (pendingAutosaveRef.current || resumeSnapshotRef.current !== snapshot) {
+          pendingAutosaveRef.current = false;
+          setAutosaveRetry((retry) => retry + 1);
+        }
       }
     },
-    [personalInfo, education, experience, projects, skills, hasPreviousData, showFeedback]
+    [hasPreviousData]
   );
+
+  const saveAutosave = useCallback(async (dataToSave = resumeDataRef.current) => {
+    const token = localStorage.getItem("token");
+    if (!BACKEND_RESUME_URL || !token) {
+      console.error("Cannot auto-save resume without an API URL and authentication token.");
+      setSaveStatus("error");
+      return false;
+    }
+
+    if (resumeSaveInFlightRef.current) {
+      pendingAutosaveRef.current = true;
+      return null;
+    }
+
+    const persistableData = getPersistableResumeData(dataToSave);
+    const snapshot = JSON.stringify(persistableData);
+    const updates = getChangedResumeFields(persistableData, lastSavedSnapshotRef.current);
+    if (Object.keys(updates).length === 0) return true;
+
+    resumeSaveInFlightRef.current = true;
+    setSaveStatus("saving");
+
+    try {
+      const response = await fetch(BACKEND_RESUME_URL, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: JSON.stringify(updates),
+      });
+      const responseData = await response.json().catch(() => ({}));
+
+      if (response.status === 429) {
+        const retryAt = Date.now() + getRetryAfterMs(response);
+        retryAfterRef.current = Math.max(retryAfterRef.current, retryAt);
+        setRetryAfterUntil(retryAfterRef.current);
+        pendingAutosaveRef.current = true;
+      }
+
+      if (!response.ok || responseData.message !== "Auto-saved") {
+        console.error("Failed to auto-save resume data:", response.status, responseData.message);
+        setSaveStatus("error");
+        return false;
+      }
+
+      resumeFetchCache.set(token, {
+        status: "found",
+        checkedAt: Date.now(),
+        snapshot,
+        updatedAt: responseData.updatedAt,
+      });
+      setHasPreviousData(true);
+      lastSavedSnapshotRef.current = snapshot;
+      setLastSavedAt(getSavedTimestamp(responseData.updatedAt));
+      retryAfterRef.current = 0;
+      setRetryAfterUntil(0);
+      setSaveStatus(resumeSnapshotRef.current === snapshot ? "saved" : "unsaved");
+      return true;
+    } catch (error) {
+      console.error("Error connecting to backend for auto-save:", error);
+      setSaveStatus("error");
+      return false;
+    } finally {
+      resumeSaveInFlightRef.current = false;
+      if (pendingAutosaveRef.current || resumeSnapshotRef.current !== snapshot) {
+        pendingAutosaveRef.current = false;
+        setAutosaveRetry((retry) => retry + 1);
+      }
+    }
+  }, []);
+
+  const finishPendingNavigation = useCallback(() => {
+    const action = pendingNavigationRef.current;
+    pendingNavigationRef.current = null;
+    setUnsavedPromptOpen(false);
+    action?.();
+  }, []);
+
+  const requestGuardedNavigation = useCallback((action) => {
+    if (!isResumeDirtyRef.current) {
+      action();
+      return false;
+    }
+
+    pendingNavigationRef.current = action;
+    setUnsavedPromptOpen(true);
+    return true;
+  }, []);
+
+  const dismissUnsavedPrompt = () => {
+    pendingNavigationRef.current = null;
+    setUnsavedPromptOpen(false);
+  };
+
+  const leaveWithoutSaving = () => finishPendingNavigation();
+
+  const saveBeforeNavigation = async () => {
+    if (resumeSaveInFlightRef.current) return;
+    await saveToBackend(resumeDataRef.current);
+  };
+
+  useEffect(() => {
+    if (!registerNavigationGuard) return undefined;
+    return registerNavigationGuard({
+      isDirty: () => isResumeDirtyRef.current,
+      request: requestGuardedNavigation,
+    });
+  }, [registerNavigationGuard, requestGuardedNavigation]);
+
+  useEffect(() => {
+    if (unsavedPromptOpen && !isResumeDirty) finishPendingNavigation();
+  }, [unsavedPromptOpen, isResumeDirty, saveStatus, finishPendingNavigation]);
+
+  useEffect(() => {
+    const warnBeforeLeaving = (event) => {
+      if (!isResumeDirtyRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, []);
 
   const triggerPrint = useReactToPrint({
     contentRef: resumeRef,
@@ -233,6 +665,94 @@ const ResumeBuilder = () => {
     }
   };
 
+  const handleContinue = () => {
+    const data = resumeDataRef.current;
+    const errors = validateResumeStep(activeStep, data);
+    setStepErrors(errors);
+    if (errors.length) return;
+    const nextStep = Math.min(activeStep + 1, RESUME_STEPS.length - 1);
+    requestGuardedNavigation(() => {
+      if (
+        activeStep > 0 &&
+        activeStep < RESUME_STEPS.length - 1 &&
+        !stepHasContent(activeStep, data)
+      ) {
+        setSkippedSteps((steps) => new Set(steps).add(activeStep));
+      }
+      setMaxUnlockedStep((step) => Math.max(step, nextStep));
+      setActiveStep(nextStep);
+      setStepErrors([]);
+    });
+  };
+
+  const handleSelectStep = (step) => {
+    const isComplete = isResumeStepComplete(step, resumeDataRef.current, skippedSteps);
+    if ((step > maxUnlockedStep && !isComplete) || step === activeStep) return;
+    requestGuardedNavigation(() => {
+      setMaxUnlockedStep((unlocked) => Math.max(unlocked, step));
+      setActiveStep(step);
+      setStepErrors([]);
+    });
+  };
+
+  const handleBack = () => {
+    const previousStep = Math.max(activeStep - 1, 0);
+    requestGuardedNavigation(() => {
+      setActiveStep(previousStep);
+      setStepErrors([]);
+    });
+  };
+
+  const handleRetrySave = () => {
+    saveToBackend(resumeDataRef.current);
+  };
+
+  const lastSavedLabel = lastSavedAt
+    ? new Date(lastSavedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : "";
+  const saveStatusMessage = resumeLoadState === "error"
+    ? "Could not load the saved resume. Autosave is paused."
+    : saveStatus === "loading"
+      ? "Loading saved resume..."
+      : saveStatus === "unavailable"
+        ? "Autosave unavailable"
+        : saveStatus === "unsaved"
+          ? "Unsaved changes"
+          : saveStatus === "saving"
+            ? "Saving..."
+            : saveStatus === "error"
+              ? retryAfterUntil > Date.now()
+                ? "Save paused briefly. Retrying when allowed."
+                : "Could not save. Retry to try again."
+              : saveStatus === "saved"
+                ? "Saved" + (lastSavedLabel ? " at " + lastSavedLabel : "")
+                : "Draft ready";
+
+  useEffect(() => {
+    if (resumeLoadState !== "ready" || !BACKEND_RESUME_URL) return undefined;
+    if (resumeSnapshot === lastSavedSnapshotRef.current) {
+      setSaveStatus((status) => status === "saving" ? status : hasPreviousData ? "saved" : "ready");
+      return undefined;
+    }
+
+    setSaveStatus((status) => status === "saving" || status === "error" ? status : "unsaved");
+    const retryDelay = Math.max(AUTOSAVE_DEBOUNCE_MS, retryAfterRef.current - Date.now());
+    const timer = window.setTimeout(async () => {
+      const dataToSave = getPersistableResumeData(resumeDataRef.current);
+      const updates = getChangedResumeFields(dataToSave, lastSavedSnapshotRef.current);
+      if (Object.keys(updates).length === 0) return;
+
+      if (resumeSaveInFlightRef.current) {
+        pendingAutosaveRef.current = true;
+        return;
+      }
+
+      await saveAutosave(dataToSave);
+    }, retryDelay);
+
+    return () => window.clearTimeout(timer);
+  }, [resumeSnapshot, resumeLoadState, autosaveRetry, hasPreviousData, saveAutosave]);
+
   const updateEducationField = (index, field, value) => {
     const copy = [...education];
     copy[index] = { ...copy[index], [field]: value };
@@ -242,6 +762,18 @@ const ResumeBuilder = () => {
   const updateExperienceField = (index, field, value) => {
     const copy = [...experience];
     copy[index] = { ...copy[index], [field]: value };
+    setExperience(copy);
+  };
+
+  const updateExperienceDate = (index, field, value) => {
+    const copy = [...experience];
+    const updated = { ...copy[index], [field]: value };
+    if (field === "currentlyWorking" && value) updated.endMonthYear = "";
+
+    const duration = buildExperienceDuration(updated);
+    updated.duration = duration ||
+      (updated.startMonthYear || updated.endMonthYear || updated.currentlyWorking ? "" : updated.duration);
+    copy[index] = updated;
     setExperience(copy);
   };
 
@@ -259,10 +791,66 @@ const ResumeBuilder = () => {
 
   return (
     <div className="resume-builder-container">
-      <h2>Resume Builder</h2>
+      <div className="resume-save-bar">
+        <span className={"resume-save-status is-" + saveStatus} role="status" aria-live="polite">
+          {saveStatusMessage}
+        </span>
+        {saveStatus === "error" && resumeLoadState !== "error" && (
+          <button className="resume-retry-button" type="button" onClick={handleRetrySave}>
+            Retry
+          </button>
+        )}
+        <button
+          className="resume-save-button"
+          type="button"
+          onClick={() => saveToBackend()}
+          disabled={resumeLoadState === "loading" || saveStatus === "saving"}
+        >
+          Save draft
+        </button>
+      </div>
 
+      <div className="resume-workflow">
+      <ol
+        className="resume-builder-steps"
+        aria-label="Resume steps"
+      >
+        {RESUME_STEPS.map((step, index) => {
+          const isActive = index === activeStep;
+          const isComplete = isResumeStepComplete(index, resumeDataRef.current, skippedSteps);
+          const isLocked = index > maxUnlockedStep && !isComplete;
+          return (
+            <li
+              key={step.label}
+              className={isActive ? "is-active" : isComplete ? "is-complete" : isLocked ? "is-locked" : "is-available"}
+            >
+              <button
+                className="resume-step-marker"
+                type="button"
+                onClick={() => handleSelectStep(index)}
+                disabled={resumeLoadState === "loading" || isLocked}
+                aria-current={isActive ? "step" : undefined}
+                aria-label={`${step.label}, step ${index + 1}${isLocked ? ", not complete" : ""}`}
+              >
+                {index + 1}
+              </button>
+              <small>{step.label}</small>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="resume-workflow-content">
+      {stepErrors.length > 0 && (
+        <div className="resume-step-errors" role="alert">
+          <strong>Complete this step before continuing:</strong>
+          <ul>{stepErrors.map((error) => <li key={error}>{error}</li>)}</ul>
+        </div>
+      )}
+
+      <fieldset className="resume-step-fieldset" disabled={resumeLoadState === "loading"}>
       {/* PERSONAL INFO */}
-      <section>
+      <section hidden={activeStep !== 0}>
         <h3>Personal Information</h3>
         <div className="input-group">
           <input
@@ -271,6 +859,7 @@ const ResumeBuilder = () => {
             onChange={(e) => setPersonalInfo({ ...personalInfo, name: e.target.value })}
           />
           <input
+            type="email"
             placeholder="Email"
             value={personalInfo.email}
             onChange={(e) => setPersonalInfo({ ...personalInfo, email: e.target.value })}
@@ -308,7 +897,7 @@ const ResumeBuilder = () => {
       </section>
 
       {/* EDUCATION */}
-      <section>
+      <section hidden={activeStep !== 1}>
         <h3>Education</h3>
         {education.map((edu, i) => (
           <div key={i} className="input-group">
@@ -322,30 +911,30 @@ const ResumeBuilder = () => {
               value={edu.degree}
               onChange={(e) => updateEducationField(i, "degree", e.target.value)}
             />
-            <input
-              type="month"
-              placeholder="Start Month/Year"
+            <MonthYearPicker
+              id={`education-start-${i}`}
+              placeholder="Start month/year"
               value={edu.startYear || ""}
-              onChange={(e) => updateEducationField(i, "startYear", e.target.value)}
+              onChange={(value) => updateEducationField(i, "startYear", value)}
             />
-            <input
-              type="month"
-              placeholder="End Month/Year"
+            <MonthYearPicker
+              id={`education-end-${i}`}
+              placeholder="End month/year"
               value={edu.endYear || ""}
-              onChange={(e) => updateEducationField(i, "endYear", e.target.value)}
+              onChange={(value) => updateEducationField(i, "endYear", value)}
             />
             <button className="delete-btn" onClick={() => removeEducation(i)}>
               Delete
             </button>
           </div>
         ))}
-        <button className="add-btn" onClick={addEducation}>
-          Add Education
+        <button className="add-btn" type="button" onClick={addEducation} aria-label="Add education" title="Add education">
+          +
         </button>
       </section>
 
       {/* EXPERIENCE */}
-      <section>
+      <section hidden={activeStep !== 2}>
         <h3>Experience</h3>
         {experience.map((exp, i) => (
           <div key={i} className="input-group">
@@ -359,11 +948,28 @@ const ResumeBuilder = () => {
               value={exp.position}
               onChange={(e) => updateExperienceField(i, "position", e.target.value)}
             />
-            <input
-              placeholder="Duration (e.g., 2020-01-01 to Present)"
-              value={exp.duration}
-              onChange={(e) => updateExperienceField(i, "duration", e.target.value)}
+            <MonthYearPicker
+              id={`experience-start-${i}`}
+              placeholder="Start month/year"
+              value={exp.startMonthYear || ""}
+              onChange={(value) => updateExperienceDate(i, "startMonthYear", value)}
             />
+            <MonthYearPicker
+              id={`experience-end-${i}`}
+              placeholder={exp.currentlyWorking ? "Present" : "End month/year"}
+              ariaLabel="End month/year"
+              value={exp.endMonthYear || ""}
+              disabled={Boolean(exp.currentlyWorking)}
+              onChange={(value) => updateExperienceDate(i, "endMonthYear", value)}
+            />
+            <label className="resume-current-role">
+              <input
+                type="checkbox"
+                checked={Boolean(exp.currentlyWorking)}
+                onChange={(e) => updateExperienceDate(i, "currentlyWorking", e.target.checked)}
+              />
+              <span>I currently work here</span>
+            </label>
             <textarea
               placeholder="Description"
               value={exp.description}
@@ -374,13 +980,13 @@ const ResumeBuilder = () => {
             </button>
           </div>
         ))}
-        <button className="add-btn" onClick={addExperience}>
-          Add Experience
+        <button className="add-btn" type="button" onClick={addExperience} aria-label="Add experience" title="Add experience">
+          +
         </button>
       </section>
 
       {/* SKILLS */}
-      <section>
+      <section hidden={activeStep !== 3}>
         <h3>Skills</h3>
         {skills.map((skill, i) => (
           <div key={i} className="input-group skill-input-group">
@@ -394,13 +1000,13 @@ const ResumeBuilder = () => {
             </button>
           </div>
         ))}
-        <button className="add-btn" onClick={addSkill}>
-          Add Skill
+        <button className="add-btn" type="button" onClick={addSkill} aria-label="Add skill" title="Add skill">
+          +
         </button>
       </section>
 
       {/* PROJECTS */}
-      <section>
+      <section hidden={activeStep !== 4}>
         <h3>Projects</h3>
         {projects.map((proj, i) => (
           <div key={i} className="input-group">
@@ -434,27 +1040,19 @@ const ResumeBuilder = () => {
             </button>
           </div>
         ))}
-        <button className="add-btn" onClick={addProject}>
-          Add Project
+        <button className="add-btn" type="button" onClick={addProject} aria-label="Add project" title="Add project">
+          +
         </button>
       </section>
+      </fieldset>
 
-      <hr />
+      {activeStep > 0 &&
+        activeStep < RESUME_STEPS.length - 1 &&
+        !stepHasContent(activeStep, resumeDataRef.current) && (
+          <p className="resume-step-hint">Optional section. Choose Next to continue without adding details.</p>
+        )}
 
-      <div style={{ display: "flex", justifyContent: "center", gap: "20px" }}>
-        <button
-          className="pdf-btn"
-          style={{ backgroundColor: "var(--color-accent)" }}
-          onClick={saveToBackend}
-        >
-          Save
-        </button>
-
-        <button className="pdf-btn" onClick={handleSaveAndPrint}>
-          Download
-        </button>
-      </div>
-
+      <div className="resume-review-step" hidden={activeStep !== RESUME_STEPS.length - 1}>
       {/* RESUME PREVIEW */}
       <div id="resume-preview" className="resume-preview" ref={resumeRef}>
         <h2>{personalInfo.name || "My Resume"}</h2>
@@ -562,13 +1160,94 @@ const ResumeBuilder = () => {
           </ul>
         </section>
       </div>
-
-      <FeedbackDialog
-        open={Boolean(feedback)}
-        message={feedback?.message || ""}
-        severity={feedback?.severity || "info"}
-        onClose={closeFeedback}
-      />
+      </div>
+      <div className="resume-step-navigation">
+        <button
+          className="resume-back-button"
+          type="button"
+          onClick={handleBack}
+          disabled={resumeLoadState === "loading" || activeStep === 0}
+        >
+          Previous
+        </button>
+        {activeStep < RESUME_STEPS.length - 1 && (
+          <button
+            className="resume-continue-button"
+            type="button"
+            onClick={handleContinue}
+            disabled={resumeLoadState === "loading"}
+          >
+            Next
+          </button>
+        )}
+        {activeStep === RESUME_STEPS.length - 1 && (
+          <button
+            className="pdf-btn"
+            type="button"
+            onClick={handleSaveAndPrint}
+            disabled={saveStatus === "saving" || resumeLoadState === "loading"}
+          >
+            Download resume
+          </button>
+        )}
+      </div>
+      </div>
+      </div>
+      {unsavedPromptOpen && createPortal(
+        <div
+          className="resume-unsaved-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) dismissUnsavedPrompt();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") dismissUnsavedPrompt();
+          }}
+        >
+          <section
+            className="resume-unsaved-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="resume-unsaved-title"
+            aria-describedby="resume-unsaved-description"
+          >
+            <h2 id="resume-unsaved-title">Unsaved changes</h2>
+            <p id="resume-unsaved-description">
+              Your latest resume changes haven’t been confirmed as saved. Save before continuing, or leave anyway.
+            </p>
+            {saveStatus === "error" && (
+              <p className="resume-unsaved-error" role="status">
+                The latest save didn’t complete. You can try again now.
+              </p>
+            )}
+            <div className="resume-unsaved-actions">
+              <button
+                className="resume-unsaved-save"
+                type="button"
+                onClick={saveBeforeNavigation}
+                disabled={saveStatus === "saving" || resumeLoadState === "loading"}
+              >
+                {saveStatus === "saving" ? "Saving…" : "Save and continue"}
+              </button>
+              <button
+                className="resume-unsaved-stay"
+                type="button"
+                onClick={dismissUnsavedPrompt}
+                autoFocus
+              >
+                Keep editing
+              </button>
+              <button
+                className="resume-unsaved-leave"
+                type="button"
+                onClick={leaveWithoutSaving}
+              >
+                Leave without saving
+              </button>
+            </div>
+          </section>
+        </div>,
+        document.body
+      )}
     </div>
   );
 };

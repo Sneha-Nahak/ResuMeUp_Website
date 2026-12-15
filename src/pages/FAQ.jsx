@@ -15,7 +15,7 @@ const faqCategories = [
       },
       {
         question: "How do I start a resume?",
-        answer: "Register or log in, open Get started in your dashboard, then select Start your resume or Resume builder. Add your details in the form and review the live resume preview below it.",
+        answer: "Register or log in, open Get started in your dashboard, then select Start your resume or Resume builder. Fill in the six steps: Contact, Education, Experience, Skills, Projects, and Review. Use Next and Previous, or select an unlocked step in the progress bar.",
       },
       {
         question: "The login form has values already filled in. What should I do?",
@@ -33,15 +33,27 @@ const faqCategories = [
     questions: [
       {
         question: "How do I add or remove education, jobs, projects, or skills?",
-        answer: "Use Add Education, Add Experience, Add Project, or Add Skill to create another entry. Use Delete beside an entry to remove that row. The section heading remains in the preview even if you remove every row from that section.",
+        answer: "Select the circular plus button below a section to add an entry, and select Delete to remove one. A new blank row is just a placeholder: autosave ignores it until you enter a value. The section heading remains in the resume preview even if it has no entries.",
       },
       {
         question: "Why do I see words like “School” or “Company” in my preview?",
-        answer: "Those are placeholders for blank education, experience, or project entries. Fill in the row or delete it before you download your resume.",
+        answer: "Those are placeholders for blank education, experience, or project entries. Empty rows are ignored by autosave, but their placeholders can still appear in the preview or downloaded resume. Fill in the row or delete it before downloading.",
       },
       {
         question: "Does the builder save my changes automatically?",
-        answer: "No. Your edits are not saved until you select Save or Download. Save regularly; changes that have not been saved may be lost if you refresh the page or close the browser.",
+        answer: "Yes. After you stop editing for about 6 to 7 seconds, the builder saves changed resume sections automatically. The status above the steps shows whether changes are unsaved, saving, or saved. Empty new rows do not trigger a save. Select Save draft to save immediately; if a save fails, use Retry.",
+      },
+      {
+        question: "What happens if I move to another step before my changes are saved?",
+        answer: "If your latest changes are still waiting to save or a save failed, the builder warns you before you move with Next, Previous, or an unlocked step in the progress bar. Choose Save and continue, Keep editing, or Leave without saving. The dashboard navigation and browser Back or Forward controls are guarded too. Closing or reloading the tab uses your browser’s confirmation prompt.",
+      },
+      {
+        question: "Can I skip a step or move between steps?",
+        answer: "Use Next and Previous to move through the wizard. You can also select unlocked steps in the progress bar; steps you have not reached yet stay disabled. Contact requires your name and either an email address or phone number. Education, Experience, Projects, and Skills can be left empty, but once you start an Education, Experience, or Project entry, complete its required fields before continuing.",
+      },
+      {
+        question: "How do I enter education or job dates?",
+        answer: "Select the date field and choose a month and year from the picker. For a current job, select I currently work here; the end date will show Present.",
       },
       {
         question: "Can I keep more than one resume in my account?",
@@ -63,11 +75,11 @@ const faqCategories = [
     questions: [
       {
         question: "What is the difference between Save and Download?",
-        answer: "Save stores the current form in your account. Download first tries to save, then opens your browser’s print dialog if the save succeeds.",
+        answer: "Your changes autosave after a short pause, and Save draft saves immediately. Download resume saves the current resume first, then opens your browser’s print dialog if saving succeeds.",
       },
       {
         question: "How do I download a PDF?",
-        answer: "Select Download and wait for the save confirmation. In the print dialog, choose Save as PDF as the destination, check the preview, and select Save. The builder formats the document for A4 paper.",
+        answer: "Complete the required entries and go to Review, then select Download resume. The builder saves first and opens your browser’s print dialog only if saving succeeds. Choose Save as PDF, check the preview, and select Save. The document is formatted for A4 paper.",
       },
       {
         question: "Will my saved resume load next time?",
@@ -75,7 +87,7 @@ const faqCategories = [
       },
       {
         question: "Why did Download not open the print dialog?",
-        answer: "Download opens the print dialog only after saving succeeds. Check that you are logged in, then try Save and Download again. A connection or server configuration problem can prevent saving; if it continues, contact support.",
+        answer: "Download resume opens the print dialog only after saving succeeds. Check that you are logged in, then try Save draft and Download resume again. A connection or server configuration problem can prevent saving; if it continues, contact support.",
       },
       {
         question: "Can I share a public link to my resume?",
@@ -127,7 +139,7 @@ const faqCategories = [
     questions: [
       {
         question: "Where does my saved resume go?",
-        answer: "When you select Save, the builder sends the resume fields to the configured ResuMeUp backend for your signed-in account. Review the Privacy Policy for information about how the site handles data.",
+        answer: "Autosave and manual saves send changed resume data to the ResuMeUp backend for your signed-in account. Review the Privacy Policy for information about how the site handles data.",
         link: { href: "/privacy-&-policy", label: "Read the Privacy Policy" },
       },
       {
