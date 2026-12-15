@@ -144,7 +144,7 @@ const ResumeBuilder = () => {
       setHasPreviousData(false);
       if (!entry.noticeShown) {
         entry.noticeShown = true;
-        showFeedback("There is no previous data recorded from this user.", "info");
+        console.info("No previous resume data found for this user.");
       }
     }
   }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills, showFeedback]);

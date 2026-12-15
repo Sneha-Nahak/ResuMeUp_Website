@@ -58,11 +58,6 @@ const ContactUs = ({ dashboardMode = false }) => {
             <p>Tell us what you need help with. We’ll make sure your message has the details needed to get you pointed in the right direction.</p>
           </div>
           <div className="contact-intro-actions">
-            {!dashboardMode && (
-              <Link to="/dashboard" className="contact-dashboard-button">
-                Go to Dashboard <FaArrowRight aria-hidden="true" />
-              </Link>
-            )}
             <a className="contact-email-pill" href={"mailto:" + SUPPORT_EMAIL}>
               <span><FaEnvelope aria-hidden="true" /></span>
               <span><small>EMAIL SUPPORT</small><strong>{SUPPORT_EMAIL}</strong></span>

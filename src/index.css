@@ -55,7 +55,7 @@ body {
   flex: 1 0 auto;
 }
 
-@media (min-width: 120rem) {
+@media (min-width: 128.01rem) {
   .app-layout__content > :not(.home-page):not(.dashboard-shell) {
     width: 100%;
     max-width: 90rem;

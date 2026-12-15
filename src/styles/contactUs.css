@@ -327,37 +327,8 @@
   gap: 0.65rem;
 }
 
-.contact-dashboard-button {
-  min-height: 3.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.65rem 1rem;
-  color: white;
-  background: var(--color-electric-violet);
-  border: 1px solid var(--color-electric-violet);
-  border-radius: 0.85rem;
-  box-shadow: 0 6px 15px color-mix(in srgb, var(--color-electric-violet) 20%, transparent);
-  text-decoration: none;
-  font-size: 0.73rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
 
-.contact-dashboard-button:hover {
-  color: white;
-  background: #5317d2;
-  border-color: #5317d2;
-  transform: translateY(-2px);
-  box-shadow: 0 9px 20px color-mix(in srgb, var(--color-electric-violet) 25%, transparent);
-}
 
-.contact-dashboard-button:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-electric-violet) 35%, white);
-  outline-offset: 3px;
-}
 
 @media (max-width: 900px) {
   .contact-intro-actions { justify-content: flex-start; }
@@ -365,7 +336,6 @@
 
 @media (max-width: 480px) {
   .contact-intro-actions { width: 100%; align-items: stretch; flex-direction: column; }
-  .contact-dashboard-button { width: 100%; }
 }
 
 /* Dashboard already provides the page frame, spacing, and surface. */

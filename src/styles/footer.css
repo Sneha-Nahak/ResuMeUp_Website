@@ -16,7 +16,7 @@
     align-items: center;
 }
 
-@media (min-width: 120rem) {
+@media (min-width: 128.01rem) {
     .main-footer {
         max-width: 90rem;
     }

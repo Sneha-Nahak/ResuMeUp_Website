@@ -10,7 +10,7 @@
   overflow-x: clip;
 }
 
-@media (min-width: 120rem) {
+@media (min-width: 128.01rem) {
   .home-page {
     max-width: 90rem;
   }

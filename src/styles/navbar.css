@@ -254,7 +254,7 @@
   }
 }
 
-@media (min-width: 120rem) {
+@media (min-width: 128.01rem) {
   .navbar {
     max-width: 90rem;
   }

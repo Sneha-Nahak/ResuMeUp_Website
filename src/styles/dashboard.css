@@ -557,8 +557,8 @@
   align-self: flex-end;
 }
 
-/* Center the sidebar and 90rem workspace together once the full frame fits. */
-@media (min-width: 106.125rem) {
+/* Center the dashboard frame only on extra-wide viewports. */
+@media (min-width: 128.01rem) {
   .dashboard-shell {
     --dashboard-frame-offset: calc((100vw - 90rem - var(--dashboard-sidebar-width)) / 2);
   }
