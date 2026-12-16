@@ -33,19 +33,19 @@ const faqCategories = [
     questions: [
       {
         question: "How do I add or remove education, jobs, projects, or skills?",
-        answer: "Select the circular plus button below a section to add an entry, and select Delete to remove one. A new blank row is just a placeholder: autosave ignores it until you enter a value. The section heading remains in the resume preview even if it has no entries.",
+        answer: "Select the circular plus button below a section to add an entry, and select Delete to remove one. A blank row is just a placeholder and is ignored when you save. The section heading remains in the resume preview even if it has no entries.",
       },
       {
         question: "Why do I see words like “School” or “Company” in my preview?",
-        answer: "Those are placeholders for blank education, experience, or project entries. Empty rows are ignored by autosave, but their placeholders can still appear in the preview or downloaded resume. Fill in the row or delete it before downloading.",
+        answer: "Those are placeholders for blank education, experience, or project entries. Empty rows are not saved, but their placeholders can still appear in the preview or downloaded resume. Fill in the row or delete it before downloading.",
       },
       {
         question: "Does the builder save my changes automatically?",
-        answer: "Yes. After you stop editing for about 6 to 7 seconds, the builder saves changed resume sections automatically. The status above the steps shows whether changes are unsaved, saving, or saved. Empty new rows do not trigger a save. Select Save draft to save immediately; if a save fails, use Retry.",
+        answer: "No. Select Save draft to save your changes. Download resume also saves the current resume before opening the print dialog. The status above the steps shows whether your changes are unsaved or saved.",
       },
       {
         question: "What happens if I move to another step before my changes are saved?",
-        answer: "If your latest changes are still waiting to save or a save failed, the builder warns you before you move with Next, Previous, or an unlocked step in the progress bar. Choose Save and continue, Keep editing, or Leave without saving. The dashboard navigation and browser Back or Forward controls are guarded too. Closing or reloading the tab uses your browser’s confirmation prompt.",
+        answer: "The builder asks what you want to do before you move with Next, Previous, an unlocked step, or dashboard navigation. Choose Save changes, Keep editing, or Quit without saving. Browser Back and Forward controls are guarded too. Closing or reloading the tab uses your browser’s confirmation prompt.",
       },
       {
         question: "Can I skip a step or move between steps?",
@@ -75,7 +75,7 @@ const faqCategories = [
     questions: [
       {
         question: "What is the difference between Save and Download?",
-        answer: "Your changes autosave after a short pause, and Save draft saves immediately. Download resume saves the current resume first, then opens your browser’s print dialog if saving succeeds.",
+        answer: "Save draft stores your current work without downloading it. Download resume validates and saves the current resume, then opens your browser’s print dialog if saving succeeds.",
       },
       {
         question: "How do I download a PDF?",
@@ -139,7 +139,7 @@ const faqCategories = [
     questions: [
       {
         question: "Where does my saved resume go?",
-        answer: "Autosave and manual saves send changed resume data to the ResuMeUp backend for your signed-in account. Review the Privacy Policy for information about how the site handles data.",
+        answer: "When you select Save draft or Download resume, the builder sends your resume data to the ResuMeUp backend for your signed-in account. Review the Privacy Policy for information about how the site handles data.",
         link: { href: "/privacy-&-policy", label: "Read the Privacy Policy" },
       },
       {
