@@ -15,6 +15,8 @@ body {
     width: 90%;
     max-width: 1100px;
     margin: 4rem auto;
+    box-sizing: border-box;
+    min-width: 0;
     background-color: var(--bg-surface);
     padding: 3rem;
     border-radius: var(--border-radius);
@@ -70,20 +72,70 @@ hr {
     background-color: var(--bg-canvas);
     transition: all 0.3s ease;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
     gap: 10px;
+    min-width: 0;
 }
 
 .input-group input,
 .input-group textarea {
     margin-bottom: 0;
     grid-column: span 1;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .input-group textarea {
     grid-column: 1 / -1;
     resize: vertical;
     min-height: 100px;
+}
+
+.education-input-group {
+    align-items: stretch;
+}
+
+.resume-builder-container .education-input-group > input,
+.resume-builder-container .education-input-group > .resume-degree-control,
+.resume-builder-container .education-input-group > .delete-btn {
+    width: 100%;
+    height: 3.25rem;
+    min-height: 3.25rem;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.resume-builder-container .education-input-group > input {
+    padding: 0.75rem 1rem;
+}
+
+.resume-builder-container .education-input-group .resume-degree-control .MuiOutlinedInput-root {
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.resume-builder-container .education-input-group > .resume-month-picker-trigger {
+    padding: 0.75rem 1rem;
+}
+
+.resume-builder-container .education-input-group > .delete-btn {
+    max-width: none;
+    padding: 0 1rem;
+}
+
+.resume-date-field {
+    min-width: 0;
+}
+
+.resume-builder-container .education-input-group .resume-date-field > .resume-month-picker-trigger {
+    width: 100%;
+    height: 3.25rem;
+    min-height: 3.25rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    box-sizing: border-box;
 }
 
 .resume-current-role {
@@ -120,6 +172,142 @@ textarea {
     box-shadow: inset 0 1px 3px color-mix(in srgb, var(--bg-dark) 5%, transparent);
 }
 
+.resume-degree-control {
+    grid-column: span 1;
+    width: 100%;
+    min-width: 0;
+}
+
+.resume-degree-control .MuiOutlinedInput-root {
+    width: 100%;
+    min-width: 0;
+    min-height: 3.2rem;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border-radius: var(--border-radius);
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.resume-degree-control .MuiOutlinedInput-notchedOutline {
+    border-color: var(--border-subtle);
+}
+
+.resume-degree-control .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+    border-color: var(--color-accent);
+}
+
+.resume-degree-control .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-width: 1px;
+    border-color: var(--color-accent);
+}
+
+.resume-degree-control .MuiOutlinedInput-root.Mui-focused {
+    box-shadow: 0 0 0 3px var(--bg-accent-subtle);
+}
+
+.resume-degree-control .MuiSelect-select {
+    display: flex;
+    align-items: center;
+    min-height: unset;
+    box-sizing: border-box;
+    padding: 0.85rem 3rem 0.85rem 1rem !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.resume-degree-control .MuiOutlinedInput-input {
+    width: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 0.25rem 0.75rem 1rem;
+    color: var(--text-primary);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    font: inherit;
+}
+
+.resume-degree-control .MuiOutlinedInput-input:focus {
+    background: transparent !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+
+.resume-degree-control .MuiInputAdornment-root { margin-left: 0.25rem; }
+
+.resume-degree-control .MuiOutlinedInput-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+}
+
+.resume-degree-control .MuiSelect-icon {
+    right: 0.85rem;
+    color: var(--color-accent);
+    font-size: 1.2rem;
+}
+
+.resume-degree-mode-toggle.MuiIconButton-root {
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0;
+    color: var(--color-accent);
+    background: transparent !important;
+    border-radius: 50%;
+    box-shadow: none;
+}
+
+.resume-degree-mode-toggle.MuiIconButton-root:hover {
+    color: var(--color-accent);
+    background: var(--color-mint-white) !important;
+    transform: none;
+    box-shadow: none;
+}
+
+.resume-degree-placeholder {
+    color: var(--text-secondary);
+}
+
+.resume-degree-menu.MuiPaper-root {
+    max-width: calc(100vw - 2rem);
+    max-height: min(22rem, calc(100vh - 2rem));
+    max-height: min(22rem, calc(100dvh - 2rem));
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--bg-dark) 16%, transparent);
+    font-family: "Poppins", sans-serif;
+}
+
+.resume-degree-menu .MuiMenuItem-root {
+    min-height: 2.75rem;
+    color: var(--text-primary);
+    font-family: "Poppins", sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    white-space: normal;
+}
+
+.resume-degree-menu .MuiMenuItem-root:hover {
+    background: var(--color-mint-white) !important;
+}
+
+.resume-degree-menu .MuiMenuItem-root.Mui-selected,
+.resume-degree-menu .MuiMenuItem-root.Mui-selected:hover {
+    color: var(--color-accent);
+    background: var(--color-mint-white) !important;
+    font-weight: 600;
+}
+
 input:focus,
 textarea:focus {
     outline: none;
@@ -154,6 +342,11 @@ textarea:focus {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px var(--bg-accent-subtle);
     transform: none;
+}
+.resume-builder-container .resume-month-picker-trigger.is-invalid,
+.resume-builder-container .resume-month-picker-trigger.is-invalid:hover {
+    border-color: #a33636;
+    box-shadow: 0 0 0 1px #a33636;
 }
 .resume-builder-container .resume-month-picker-trigger:disabled {
     color: #657269 !important;
@@ -242,6 +435,15 @@ textarea:focus {
     border-color: var(--color-accent);
     transform: none;
 }
+.resume-month-picker-grid button:disabled,
+.resume-month-picker-grid button:disabled:hover {
+    color: #9ba69e !important;
+    background: var(--bg-canvas) !important;
+    border-color: transparent;
+    cursor: not-allowed;
+    opacity: 0.65;
+    transform: none;
+}
 .resume-month-picker-grid button.is-selected,
 .resume-month-picker-grid button.is-selected:hover {
     color: white !important;
@@ -273,12 +475,41 @@ section:first-of-type .input-group {
     gap: 15px;
 }
 
-section:first-of-type input {
-    flex: 1 1 45%;
+.resume-required-hint {
+    margin: -0.9rem 0 1rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
 }
 
-section:first-of-type textarea {
-    flex: 1 1 100%;
+.resume-field {
+    flex: 1 1 45%;
+    min-width: 0;
+}
+
+.resume-field input,
+.resume-field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.resume-field-wide {
+    flex-basis: 100%;
+}
+
+.resume-field-error {
+    display: block;
+    margin: 0.35rem 0.15rem 0;
+    color: #a33636;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.resume-field input[aria-invalid="true"],
+.resume-field textarea[aria-invalid="true"] {
+    border-color: #a33636;
+    box-shadow: 0 0 0 1px #a33636;
 }
 
 
@@ -370,6 +601,8 @@ button:hover {
 
 /* ---------- CLEAN, PROFESSIONAL RESUME PREVIEW ---------- */
 .resume-preview {
+    width: 100%;
+    box-sizing: border-box;
     background: #ffffff;
     padding: 3rem 2.5rem;
     border-radius: 0;
@@ -382,7 +615,12 @@ button:hover {
     max-width: 800px;
     margin-left: auto;
     margin-right: auto;
+    overflow-wrap: anywhere;
 }
+
+.resume-preview a,
+.resume-preview p,
+.resume-preview li { overflow-wrap: anywhere; }
 
 .resume-preview * {
     font-family: "Inter", sans-serif;
@@ -522,9 +760,6 @@ button:hover {
     .resume-builder-container {
         padding: 2rem;
     }
-    .input-group {
-        grid-template-columns: 1fr;
-    }
     .pdf-btn {
         padding: 0.8rem 1.5rem;
         font-size: 1rem;
@@ -539,6 +774,7 @@ button:hover {
         padding: 1rem;
         border-radius: 0;
     }
+    .resume-field { flex-basis: 100%; }
     .resume-builder-container input,
     .resume-builder-container textarea { box-sizing: border-box; }
     .resume-preview {
@@ -556,9 +792,6 @@ button:hover {
         width: 100%;
         margin-top: 1rem;
     }
-    div[style*="flex"] {
-        flex-direction: column;
-    }
 }
 
 @media (max-width: 560px) {
@@ -574,11 +807,6 @@ button:hover {
     }
 }
 
-@media (max-width: 550px) {
-    div[style*="flex"] {
-        align-items: center;
-    }
-}
 @media print {
     body {
         background-color: #fff !important;
@@ -640,7 +868,7 @@ button:hover {
   .skill-input-group .delete-btn { min-width: 4.5rem; padding: 0.45rem 0.65rem; }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 420px) {
   .skill-input-group { grid-template-columns: minmax(0, 1fr); }
   .skill-input-group .delete-btn { justify-self: start; }
 }
@@ -908,6 +1136,10 @@ button:hover {
         padding: clamp(0.7rem, 0.65rem + 0.45vw, 0.9rem) clamp(0.75rem, 0.65rem + 0.7vw, 1rem);
         font-size: clamp(0.88rem, 0.82rem + 0.2vw, 1rem);
     }
+    .resume-degree-control .MuiOutlinedInput-root { font-size: clamp(0.88rem, 0.82rem + 0.2vw, 1rem); }
+    .resume-degree-control .MuiSelect-select {
+        padding: clamp(0.7rem, 0.65rem + 0.45vw, 0.9rem) 3rem clamp(0.7rem, 0.65rem + 0.45vw, 0.9rem) clamp(0.75rem, 0.65rem + 0.7vw, 1rem) !important;
+    }
     .resume-builder-container textarea {
         min-height: clamp(6rem, 5rem + 3vw, 7.5rem);
     }
@@ -1008,6 +1240,7 @@ button:hover {
     backdrop-filter: blur(3px);
 }
 .resume-unsaved-dialog {
+    position: relative;
     width: min(100%, 28rem);
     padding: clamp(1.25rem, 4vw, 2rem);
     color: var(--text-primary);
@@ -1016,8 +1249,33 @@ button:hover {
     border-radius: 1rem;
     box-shadow: 0 18px 50px color-mix(in srgb, var(--bg-dark) 24%, transparent);
 }
+.resume-unsaved-dialog .resume-unsaved-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0;
+    place-items: center;
+    color: var(--text-secondary) !important;
+    background: transparent !important;
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    box-shadow: none;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+.resume-unsaved-dialog .resume-unsaved-close:hover {
+    color: var(--text-primary) !important;
+    background: var(--bg-canvas) !important;
+}
 .resume-unsaved-dialog h2 {
     margin: 0 0 0.6rem;
+    padding-right: 2rem;
     color: var(--text-primary);
     font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem);
 }
@@ -1060,20 +1318,20 @@ button:hover {
     background: var(--color-accent-hover);
 }
 .resume-unsaved-actions .resume-unsaved-stay {
-    color: var(--color-accent);
-    background: var(--bg-surface);
+    color: var(--color-accent) !important;
+    background: var(--bg-surface) !important;
     border-color: var(--border-subtle);
 }
 .resume-unsaved-actions .resume-unsaved-stay:hover {
-    background: var(--bg-accent-subtle);
+    background: var(--bg-accent-subtle) !important;
 }
 .resume-unsaved-actions .resume-unsaved-leave {
-    color: var(--text-secondary);
-    background: transparent;
+    color: var(--text-secondary) !important;
+    background: transparent !important;
 }
 .resume-unsaved-actions .resume-unsaved-leave:hover {
-    color: var(--text-primary);
-    background: var(--bg-canvas);
+    color: var(--text-primary) !important;
+    background: var(--bg-canvas) !important;
 }
 .resume-unsaved-actions button:disabled {
     cursor: not-allowed;

@@ -1,8 +1,9 @@
-import { createContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
+import { UserContext } from "./UserContext";
 
 export const ResumeContext = createContext();
 
-export const ResumeProvider = ({ children }) => {
+const ResumeStateProvider = ({ children }) => {
   // ----- PERSONAL INFO -----
   const [personalInfo, setPersonalInfo] = useState({
     name: "",
@@ -85,5 +86,18 @@ export const ResumeProvider = ({ children }) => {
     >
       {children}
     </ResumeContext.Provider>
+  );
+};
+
+export const ResumeProvider = ({ children }) => {
+  const { user } = useContext(UserContext);
+  const accountKey = user?._id || user?.id ||
+    (typeof user?.email === "string" ? user.email.trim().toLowerCase() : "") ||
+    user?.token || "anonymous";
+
+  return (
+    <ResumeStateProvider key={accountKey}>
+      {children}
+    </ResumeStateProvider>
   );
 };
