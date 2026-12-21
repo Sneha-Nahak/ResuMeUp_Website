@@ -569,15 +569,15 @@ button:hover {
     padding: 1rem 2rem;
     font-size: 1.1rem;
     letter-spacing: 1px;
-    box-shadow: 0 6px 15px color-mix(in srgb, var(--bg-dark) 30%, transparent);
+    box-shadow: 0 4px 8px color-mix(in srgb, var(--color-electric-violet) 30%, transparent);
     display: inline-block;
 }
 
 .pdf-btn:hover {
-    background-color: var(--color-accent-hover) !important;
-    color: var(--text-primary);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--bg-dark) 40%, transparent);
+    background-color: color-mix(in srgb, var(--color-electric-violet) 86%, var(--bg-dark)) !important;
+    color: var(--bg-surface);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px color-mix(in srgb, var(--color-electric-violet) 40%, transparent);
 }
 
 .pdf-btn[style] {
@@ -952,7 +952,7 @@ button:hover {
     --resume-step-connector-offset: clamp(1rem, 0.95rem + 0.25vw, 1.25rem);
     position: relative;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     margin: 0 0 2rem;
     padding: 0;
     list-style: none;
@@ -960,8 +960,8 @@ button:hover {
 .resume-builder-steps::before {
     position: absolute;
     top: var(--resume-step-connector-offset);
-    right: 8.3333%;
-    left: 8.3333%;
+    right: 7.1429%;
+    left: 7.1429%;
     height: 2px;
     background: #dce7de;
     content: "";
@@ -1107,7 +1107,7 @@ button:hover {
 }
 
 @media (max-width: 600px) {
-    .resume-builder-steps { padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+    .resume-builder-steps { display: none; padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
     .resume-builder-steps li { gap: 0; }
     .resume-builder-steps small { display: none; }
     .resume-builder-steps li.is-active small {

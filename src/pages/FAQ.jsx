@@ -15,7 +15,7 @@ const faqCategories = [
       },
       {
         question: "How do I start a resume?",
-        answer: "Register or log in, open Get started in your dashboard, then select Start your resume or Resume builder. Fill in the six steps: Contact, Education, Experience, Skills, Projects, and Review. Use Next and Previous, or select an unlocked step in the progress bar.",
+        answer: "Register or log in, open Get started in your dashboard, then select Start your resume or Resume builder. The builder has seven steps: Contact, Education, Experience, Skills, Projects, Template, and Review. Use Next and Previous on any screen. On larger screens, you can also select unlocked steps in the stepper; it is hidden on small screens.",
       },
       {
         question: "The login form has values already filled in. What should I do?",
@@ -41,7 +41,7 @@ const faqCategories = [
       },
       {
         question: "Does the builder save my changes automatically?",
-        answer: "No. Select Save draft to save your changes. Download resume also saves the current resume before opening the print dialog. The status above the steps shows whether your changes are unsaved or saved.",
+        answer: "No. Select Save draft to save your changes. Download also saves the current resume before opening your browser\'s print dialog. The status above the builder shows whether your changes are unsaved or saved.",
       },
       {
         question: "What happens if I move to another step before my changes are saved?",
@@ -49,7 +49,7 @@ const faqCategories = [
       },
       {
         question: "Can I skip a step or move between steps?",
-        answer: "Use Next and Previous to move through the wizard. You can also select unlocked steps in the progress bar; steps you have not reached yet stay disabled. Contact requires your name and either an email address or phone number. Education, Experience, Projects, and Skills can be left empty, but once you start an Education, Experience, or Project entry, complete its required fields before continuing.",
+        answer: "Use Next and Previous on any screen. On larger screens, you can also select unlocked steps in the stepper; it is hidden on small screens. Contact requires your name and either an email address or phone number. Education, Experience, Projects, and Skills can be left empty, but once you start an Education, Experience, or Project entry, complete its required fields before continuing. You must choose a template before moving to Review.",
       },
       {
         question: "How do I enter education or job dates?",
@@ -60,8 +60,16 @@ const faqCategories = [
         answer: "The current builder keeps one saved resume per account. Saving later edits updates that saved resume; there is not a separate version or duplicate-resume feature yet.",
       },
       {
-        question: "Can I change the design or add a profile photo?",
-        answer: "The current builder uses one built-in resume layout and does not have a photo upload field. The Templates page is not available yet, so you cannot switch designs at this time.",
+        question: "How do I choose a resume template?",
+        answer: "On the Template step, choose Modern, Classic, or Minimal. The live preview uses your current details. You can also open Templates from the dashboard sidebar and select Use this template to start the builder with that design selected.",
+      },
+      {
+        question: "Can I customize the resume's accent color?",
+        answer: "Modern lets you choose a preset accent color or open the custom color picker. Your choice updates the live preview and downloaded resume. Classic and Minimal stay monochrome and have no color controls.",
+      },
+      {
+        question: "Can I add a profile photo?",
+        answer: "The current builder does not support uploading a profile photo.",
       },
       {
         question: "Can I add certifications, awards, or custom sections?",
@@ -75,11 +83,11 @@ const faqCategories = [
     questions: [
       {
         question: "What is the difference between Save and Download?",
-        answer: "Save draft stores your current work without downloading it. Download resume validates and saves the current resume, then opens your browser’s print dialog if saving succeeds.",
+        answer: "Save draft stores your current work without downloading it. Download validates and saves the current resume, then opens your browser’s print dialog if saving succeeds.",
       },
       {
         question: "How do I download a PDF?",
-        answer: "Complete the required entries and go to Review, then select Download resume. The builder saves first and opens your browser’s print dialog only if saving succeeds. Choose Save as PDF, check the preview, and select Save. The document is formatted for A4 paper.",
+        answer: "Complete the required entries and go to Review, then select Download. The builder saves first and opens your browser’s print dialog only if saving succeeds. Choose Save as PDF, check the preview, and select Save. The document is formatted for A4 paper.",
       },
       {
         question: "Will my saved resume load next time?",
@@ -87,7 +95,7 @@ const faqCategories = [
       },
       {
         question: "Why did Download not open the print dialog?",
-        answer: "Download resume opens the print dialog only after saving succeeds. Check that you are logged in, then try Save draft and Download resume again. A connection or server configuration problem can prevent saving; if it continues, contact support.",
+        answer: "Download opens the print dialog only after saving succeeds. Check that you are logged in, then try Save draft and Download again. A connection or server configuration problem can prevent saving; if it continues, contact support.",
       },
       {
         question: "Can I share a public link to my resume?",
@@ -99,7 +107,7 @@ const faqCategories = [
       },
       {
         question: "Can I edit my resume after downloading it?",
-        answer: "Yes. Return to Resume builder, update the form, select Save, and download a fresh PDF. Saving updates the single resume kept in your account.",
+        answer: "Yes. Return to Resume builder, update the form, select Save draft, and download a fresh PDF. Saving updates the single resume kept in your account.",
       },
     ],
   },
@@ -139,7 +147,7 @@ const faqCategories = [
     questions: [
       {
         question: "Where does my saved resume go?",
-        answer: "When you select Save draft or Download resume, the builder sends your resume data to the ResuMeUp backend for your signed-in account. Review the Privacy Policy for information about how the site handles data.",
+        answer: "When you select Save draft or Download, the builder sends your resume data to the ResuMeUp backend for your signed-in account. Review the Privacy Policy for information about how the site handles data.",
         link: { href: "/privacy-&-policy", label: "Read the Privacy Policy" },
       },
       {
@@ -213,11 +221,11 @@ const FAQ = ({ dashboardMode = false }) => {
           <aside className="faq-start-card">
             <span className="faq-start-icon"><FaFileAlt aria-hidden="true" /></span>
             <span className="faq-start-kicker">NEW TO RESUMEUP?</span>
-            <h2>Build your resume in three steps</h2>
+            <h2>Build your resume in three parts</h2>
             <ol>
-              <li><span>01</span> Add your experience and education</li>
-              <li><span>02</span> Review the live preview</li>
-              <li><span>03</span> Save, then download as PDF</li>
+              <li><span>01</span> Add your contact and career details</li>
+              <li><span>02</span> Choose a template and preview your resume</li>
+              <li><span>03</span> Save a draft or download a PDF</li>
             </ol>
             <Link to="/dashboard/builder" className="faq-builder-link">
               Open resume builder <FaArrowRight aria-hidden="true" />
