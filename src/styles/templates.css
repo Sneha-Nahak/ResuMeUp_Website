@@ -48,3 +48,7 @@
     font-weight: 600;
     margin-bottom: 1.5rem;
 }
+.templates-container.resume-template-gallery-page {
+    display: block;
+    background-color: transparent;
+}

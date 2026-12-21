@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import {
@@ -21,6 +21,7 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -49,7 +50,8 @@ const Register = () => {
 
     try {
       await register(normalizedUsername, normalizedEmail, password);
-      navigate("/dashboard");
+      const templateId = searchParams.get("template");
+      navigate(templateId ? "/dashboard/builder?template=" + encodeURIComponent(templateId) : "/dashboard");
     } catch (requestError) {
       const responseMessage = String(requestError.response?.data?.message || "");
       const looksLikeDuplicate = requestError.response?.status === 409 ||

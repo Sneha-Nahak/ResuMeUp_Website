@@ -1,9 +1,45 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { UserContext } from "./UserContext";
+import { DEFAULT_RESUME_ACCENT_COLOR, isResumeAccentColor } from "../resume-templates/registry";
 
 export const ResumeContext = createContext();
 
-const ResumeStateProvider = ({ children }) => {
+const ResumeStateProvider = ({ children, accountKey }) => {
+  const templateStorageKey = "resume-template:" + accountKey;
+  const accentStorageKey = "resume-accent:" + accountKey;
+  const [selectedTemplateId, setSelectedTemplateId] = useState(() => {
+    try {
+      return localStorage.getItem(templateStorageKey) || "";
+    } catch {
+      return "";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      if (selectedTemplateId) localStorage.setItem(templateStorageKey, selectedTemplateId);
+      else localStorage.removeItem(templateStorageKey);
+    } catch {
+      // Keep the builder usable when browser storage is unavailable.
+    }
+  }, [selectedTemplateId, templateStorageKey]);
+  const [accentColor, setAccentColor] = useState(() => {
+    try {
+      const savedColor = localStorage.getItem(accentStorageKey);
+      return isResumeAccentColor(savedColor) ? savedColor : DEFAULT_RESUME_ACCENT_COLOR;
+    } catch {
+      return DEFAULT_RESUME_ACCENT_COLOR;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(accentStorageKey, accentColor);
+    } catch {
+      // Keep the builder usable when browser storage is unavailable.
+    }
+  }, [accentColor, accentStorageKey]);
+
   // ----- PERSONAL INFO -----
   const [personalInfo, setPersonalInfo] = useState({
     name: "",
@@ -80,6 +116,10 @@ const ResumeStateProvider = ({ children }) => {
 
         skills,
         setSkills,
+        selectedTemplateId,
+        setSelectedTemplateId,
+        accentColor,
+        setAccentColor,
         addSkill,
         removeSkill,
       }}
@@ -96,7 +136,7 @@ export const ResumeProvider = ({ children }) => {
     user?.token || "anonymous";
 
   return (
-    <ResumeStateProvider key={accountKey}>
+    <ResumeStateProvider key={accountKey} accountKey={accountKey}>
       {children}
     </ResumeStateProvider>
   );

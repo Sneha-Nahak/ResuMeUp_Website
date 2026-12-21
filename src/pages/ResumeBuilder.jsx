@@ -1,4 +1,5 @@
 import { useContext, useRef, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { ResumeContext } from "../context/ResumeContext";
 import { useReactToPrint } from "react-to-print";
@@ -11,6 +12,9 @@ import OutlinedInput from "@mui/material/OutlinedInput";
 import Select from "@mui/material/Select";
 import { FiChevronDown } from "react-icons/fi";
 import "../styles/resume.css";
+import ResumeDocument from "../resume-templates/ResumeDocument";
+import TemplateChooser from "../resume-templates/TemplateChooser";
+import { DEFAULT_RESUME_ACCENT_COLOR, isResumeAccentColor, isResumeTemplateId, RESUME_TEMPLATES } from "../resume-templates/registry";
 
 const BACKEND_SAVE_URL = import.meta.env.VITE_BACKEND_API_URL;
 const BACKEND_RESUME_URL = BACKEND_SAVE_URL
@@ -66,8 +70,11 @@ const RESUME_STEPS = [
   { label: "Experience" },
   { label: "Skills" },
   { label: "Projects" },
+  { label: "Template" },
   { label: "Review" },
 ];
+const TEMPLATE_STEP_INDEX = RESUME_STEPS.findIndex((step) => step.label === "Template");
+const REVIEW_STEP_INDEX = RESUME_STEPS.findIndex((step) => step.label === "Review");
 
 const DEGREE_OPTIONS = [
   "High School Diploma",
@@ -278,6 +285,8 @@ const normalizeExperienceEntry = (entry) => {
 };
 
 const normalizeResumeData = (data = {}) => trimResumeStrings({
+  templateId: isResumeTemplateId(data.templateId) ? data.templateId : "",
+  accentColor: isResumeAccentColor(data.accentColor) ? data.accentColor : "",
   personalInfo: { ...EMPTY_PERSONAL_INFO, ...(data.personalInfo || {}) },
   education: Array.isArray(data.education)
     ? data.education.map((entry) => ({
@@ -298,6 +307,8 @@ const normalizeResumeData = (data = {}) => trimResumeStrings({
 const hasAnyFieldValue = (entry, fields) => fields.some((field) => hasValue(entry?.[field]));
 
 const getPersistableResumeData = (data) => ({
+  templateId: isResumeTemplateId(data.templateId) ? data.templateId : "",
+  accentColor: isResumeAccentColor(data.accentColor) ? data.accentColor : DEFAULT_RESUME_ACCENT_COLOR,
   personalInfo: trimResumeStrings(stripProtectedResumeFields(data.personalInfo || EMPTY_PERSONAL_INFO)),
   education: (data.education || [])
     .filter((entry) => hasAnyFieldValue(entry, ["school", "degree", "startYear", "endYear", "year"]))
@@ -328,7 +339,9 @@ const EMPTY_RESUME_SNAPSHOT = JSON.stringify(getPersistableResumeData({
   skills: [""],
 }));
 
-const validateResumeStep = (step, data) => {
+const validateResumeStep = (step, data, templateId = "") => {
+  if (step === TEMPLATE_STEP_INDEX) return isResumeTemplateId(templateId) ? [] : ["Choose a resume template before continuing."];
+  if (step === REVIEW_STEP_INDEX) return [];
   if (step === 0) {
     const errors = [];
     const personalInfo = data.personalInfo || EMPTY_PERSONAL_INFO;
@@ -415,17 +428,20 @@ const stepHasContent = (step, data) => {
   );
 };
 
-const isResumeStepComplete = (step, data, skippedSteps) => {
-  if (step === RESUME_STEPS.length - 1) {
-    return RESUME_STEPS.slice(0, -1).every((_, index) =>
-      isResumeStepComplete(index, data, skippedSteps)
+const isResumeStepComplete = (step, data, skippedSteps, templateId) => {
+  if (step === REVIEW_STEP_INDEX) {
+    return RESUME_STEPS.slice(0, REVIEW_STEP_INDEX).every((_, index) =>
+      isResumeStepComplete(index, data, skippedSteps, templateId)
     );
   }
-  if (validateResumeStep(step, data).length) return false;
+  if (step === TEMPLATE_STEP_INDEX) return isResumeTemplateId(templateId);
+  if (validateResumeStep(step, data, templateId).length) return false;
   return step === 0 || stepHasContent(step, data) || skippedSteps.has(step);
 };
 
 const ResumeBuilder = ({ registerNavigationGuard }) => {
+  const [searchParams] = useSearchParams();
+  const requestedTemplateId = searchParams.get("template") || "";
   const {
     personalInfo,
     setPersonalInfo,
@@ -443,6 +459,10 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
     removeProject,
     skills,
     setSkills,
+    selectedTemplateId,
+    setSelectedTemplateId,
+    accentColor,
+    setAccentColor,
     addSkill,
     removeSkill,
   } = useContext(ResumeContext);
@@ -465,7 +485,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
   const retryAfterRef = useRef(0);
   const lastSavedSnapshotRef = useRef(EMPTY_RESUME_SNAPSHOT);
   const pendingNavigationRef = useRef(null);
-  const resumeData = { personalInfo, education, experience, projects, skills };
+  const resumeData = { personalInfo, education, experience, projects, skills, templateId: selectedTemplateId, accentColor };
   const resumeSnapshot = JSON.stringify(getPersistableResumeData(resumeData));
   const resumeDataRef = useRef(resumeData);
   const resumeSnapshotRef = useRef(resumeSnapshot);
@@ -480,6 +500,10 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
   resumeDataRef.current = resumeData;
   resumeSnapshotRef.current = resumeSnapshot;
   isResumeDirtyRef.current = isResumeDirty;
+
+  useEffect(() => {
+    if (isResumeTemplateId(requestedTemplateId)) setSelectedTemplateId(requestedTemplateId);
+  }, [requestedTemplateId, setSelectedTemplateId]);
 
   const fetchResumeData = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -507,6 +531,9 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       setExperience(fetchedData.experience);
       setProjects(fetchedData.projects);
       setSkills(fetchedData.skills);
+      if (isResumeTemplateId(requestedTemplateId)) setSelectedTemplateId(requestedTemplateId);
+      else if (isResumeTemplateId(fetchedData.templateId)) setSelectedTemplateId(fetchedData.templateId);
+      if (isResumeAccentColor(fetchedData.accentColor)) setAccentColor(fetchedData.accentColor);
       setHasPreviousData(true);
       lastSavedSnapshotRef.current = cachedEntry.snapshot || JSON.stringify(getPersistableResumeData(fetchedData));
       if (cachedEntry.updatedAt) setLastSavedAt(getSavedTimestamp(cachedEntry.updatedAt));
@@ -604,6 +631,9 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       setExperience(fetchedData.experience);
       setProjects(fetchedData.projects);
       setSkills(fetchedData.skills);
+      if (isResumeTemplateId(requestedTemplateId)) setSelectedTemplateId(requestedTemplateId);
+      else if (isResumeTemplateId(fetchedData.templateId)) setSelectedTemplateId(fetchedData.templateId);
+      if (isResumeAccentColor(fetchedData.accentColor)) setAccentColor(fetchedData.accentColor);
       lastSavedSnapshotRef.current = JSON.stringify(getPersistableResumeData(fetchedData));
       setHasPreviousData(true);
       setResumeLoadState("ready");
@@ -623,7 +653,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       setResumeLoadState("error");
       setSaveStatus("error");
     }
-  }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills]);
+  }, [setPersonalInfo, setEducation, setExperience, setProjects, setSkills, requestedTemplateId, setSelectedTemplateId, setAccentColor]);
 
   useEffect(() => {
     fetchResumeData();
@@ -752,6 +782,8 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
     }
 
     const restoredData = normalizeResumeData(savedData);
+    setSelectedTemplateId(isResumeTemplateId(requestedTemplateId) ? requestedTemplateId : restoredData.templateId);
+    setAccentColor(isResumeAccentColor(restoredData.accentColor) ? restoredData.accentColor : DEFAULT_RESUME_ACCENT_COLOR);
     const restoredEditorData = {
       ...restoredData,
       education: restoredData.education.length
@@ -824,9 +856,9 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
 
   const handleSaveAndPrint = async () => {
     const data = resumeDataRef.current;
-    const invalidStep = RESUME_STEPS.findIndex((_, step) => validateResumeStep(step, data).length > 0);
+    const invalidStep = RESUME_STEPS.findIndex((_, step) => validateResumeStep(step, data, selectedTemplateId).length > 0);
     if (invalidStep >= 0) {
-      const errors = validateResumeStep(invalidStep, data);
+      const errors = validateResumeStep(invalidStep, data, selectedTemplateId);
       if (invalidStep === 0) setContactFieldsValidated(true);
       requestGuardedNavigation(() => {
         setActiveStep(invalidStep);
@@ -845,7 +877,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
   const handleContinue = () => {
     const data = resumeDataRef.current;
     if (activeStep === 0) setContactFieldsValidated(true);
-    const errors = validateResumeStep(activeStep, data);
+    const errors = validateResumeStep(activeStep, data, selectedTemplateId);
     setStepErrors(errors);
     if (errors.length) return;
     const nextStep = Math.min(activeStep + 1, RESUME_STEPS.length - 1);
@@ -853,7 +885,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       const currentData = resumeDataRef.current;
       if (
         activeStep > 0 &&
-        activeStep < RESUME_STEPS.length - 1 &&
+        activeStep < TEMPLATE_STEP_INDEX &&
         !stepHasContent(activeStep, currentData)
       ) {
         setSkippedSteps((steps) => new Set(steps).add(activeStep));
@@ -868,7 +900,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
     const data = resumeDataRef.current;
     if (step > activeStep) {
       for (let currentStep = activeStep; currentStep < step; currentStep += 1) {
-        const errors = validateResumeStep(currentStep, data);
+        const errors = validateResumeStep(currentStep, data, selectedTemplateId);
         if (errors.length) {
           if (currentStep === 0) setContactFieldsValidated(true);
           requestGuardedNavigation(() => {
@@ -880,7 +912,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       }
     }
 
-    const isComplete = isResumeStepComplete(step, data, skippedSteps);
+    const isComplete = isResumeStepComplete(step, data, skippedSteps, selectedTemplateId);
     if ((step > maxUnlockedStep && !isComplete) || step === activeStep) return;
     requestGuardedNavigation(() => {
       setMaxUnlockedStep((unlocked) => Math.max(unlocked, step));
@@ -1039,7 +1071,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       >
         {RESUME_STEPS.map((step, index) => {
           const isActive = index === activeStep;
-          const isComplete = isResumeStepComplete(index, resumeDataRef.current, skippedSteps);
+          const isComplete = isResumeStepComplete(index, resumeDataRef.current, skippedSteps, selectedTemplateId);
           const isLocked = index > maxUnlockedStep && !isComplete;
           return (
             <li
@@ -1411,120 +1443,33 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       </section>
       </fieldset>
 
+      <div hidden={activeStep !== TEMPLATE_STEP_INDEX}>
+        <TemplateChooser
+          resumeData={resumeData}
+          selectedTemplateId={selectedTemplateId}
+          accentColor={accentColor}
+          onAccentColorChange={setAccentColor}
+          onSelect={(templateId) => {
+            setSelectedTemplateId(templateId);
+            setStepErrors([]);
+          }}
+        />
+      </div>
+
       {activeStep > 0 &&
-        activeStep < RESUME_STEPS.length - 1 &&
+        activeStep < TEMPLATE_STEP_INDEX &&
         !stepHasContent(activeStep, resumeDataRef.current) && (
           <p className="resume-step-hint">Optional section. Choose Next to continue without adding details.</p>
         )}
 
-      <div className="resume-review-step" hidden={activeStep !== RESUME_STEPS.length - 1}>
-      {/* RESUME PREVIEW */}
-      <div id="resume-preview" className="resume-preview" ref={resumeRef}>
-        <h2>{personalInfo.name || "My Resume"}</h2>
-
-        <p className="contact-line">
-          {personalInfo.phone && `Phone: ${personalInfo.phone}`}
-          {personalInfo.email && personalInfo.phone && " | "}
-          {personalInfo.email && (
-            <a href={`mailto:${personalInfo.email}`}>{`Email: ${personalInfo.email}`}</a>
-          )}
-          {personalInfo.githubLink && (personalInfo.email || personalInfo.phone) && " | "}
-          {personalInfo.githubLink && (
-            <a href={personalInfo.githubLink} target="_blank" rel="noopener noreferrer">
-              {`Github: ${personalInfo.githubLink}`}
-            </a>
-          )}
-          {personalInfo.linkedinLink &&
-            (personalInfo.email || personalInfo.phone || personalInfo.githubLink) &&
-            " | "}
-          {personalInfo.linkedinLink && (
-            <a href={personalInfo.linkedinLink} target="_blank" rel="noopener noreferrer">
-              {`Linkedin: ${personalInfo.linkedinLink}`}
-            </a>
-          )}
-        </p>
-
-        <p className="address-line">{personalInfo.address}</p>
-        <p className="summary-line">
-          <em>{personalInfo.summary}</em>
-        </p>
-
-        <section>
-          <h3>Education</h3>
-          <ul>
-            {education.map((edu, i) => (
-              <li key={i}>
-                <strong>{edu.school || "School"}</strong> - {edu.degree || "Degree"}
-                {((edu.startYear || edu.endYear) && " (") || ""}
-                {edu.startYear}
-                {(edu.startYear && edu.endYear && " - ") || ""}
-                {edu.endYear || ""}
-                {((edu.startYear || edu.endYear) && ")") || ""}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h3>Experience</h3>
-          <ul>
-            {experience.map((exp, i) => (
-              <li key={i}>
-                <strong>{exp.company || "Company"}</strong> - {exp.position || "Position"} (
-                {exp.duration || "Duration"})
-                <br />
-                {exp.description || "Description..."}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h3>Skills</h3>
-          <ul className="skill-list">
-            {skills.length > 0 ? (
-              skills.map((s, i) => <li key={i}>{s}</li>)
-            ) : (
-              <li>No skills added yet</li>
-            )}
-          </ul>
-        </section>
-
-        <section>
-          <h3>Projects</h3>
-          <ul>
-            {projects.map((proj, i) => (
-              <li key={i}>
-                <strong>{proj.title || "Project Title"}</strong>
-                <br />
-                {proj.description || "Description..."}
-                <br />
-                {proj.githubLink && (
-                  <a href={proj.githubLink} target="_blank" rel="noreferrer">
-                    <strong>GitHub</strong>
-                  </a>
-                )}
-                {proj.liveLink && (
-                  <>
-                    {" | "}
-                    <a href={proj.liveLink} target="_blank" rel="noreferrer">
-                      <strong>Live</strong>
-                    </a>
-                  </>
-                )}
-                {proj.otherLink && (
-                  <>
-                    {" | "}
-                    <a href={proj.otherLink} target="_blank" rel="noreferrer">
-                      <strong>Other</strong>
-                    </a>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <div className="resume-review-step" hidden={activeStep !== REVIEW_STEP_INDEX}>
+        <div id="resume-preview" className="resume-preview" ref={resumeRef}>
+          <ResumeDocument
+            templateId={selectedTemplateId || RESUME_TEMPLATES[0].id}
+            resumeData={resumeData}
+            accentColor={accentColor}
+          />
+        </div>
       </div>
       <div className="resume-step-navigation">
         <button
@@ -1535,7 +1480,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
         >
           Previous
         </button>
-        {activeStep < RESUME_STEPS.length - 1 && (
+        {activeStep < REVIEW_STEP_INDEX && (
           <button
             className="resume-continue-button"
             type="button"
@@ -1545,14 +1490,14 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
             Next
           </button>
         )}
-        {activeStep === RESUME_STEPS.length - 1 && (
+        {activeStep === REVIEW_STEP_INDEX && (
           <button
             className="pdf-btn"
             type="button"
             onClick={handleSaveAndPrint}
             disabled={saveStatus === "saving" || resumeLoadState === "loading" || retryAfterUntil > Date.now()}
           >
-            Download resume
+            Download
           </button>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { normalizeEmail, validateEmail, validateLoginPassword } from "../utils/authValidation.js";
@@ -14,6 +14,7 @@ const Login = () => {
   const [password, setPassword] = useState(DEMO_PASSWORD);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -35,7 +36,8 @@ const Login = () => {
 
     try {
       await login(normalizedEmail, password);
-      navigate("/dashboard");
+      const templateId = searchParams.get("template");
+      navigate(templateId ? "/dashboard/builder?template=" + encodeURIComponent(templateId) : "/dashboard");
     } catch (requestError) {
       const message = requestError.code === "ECONNABORTED" || requestError.code === "ETIMEDOUT"
         ? "Request timed out. Please try again later."
@@ -140,7 +142,7 @@ const Login = () => {
       </form>
 
       <p className="form-footer">
-        Don’t have an account? <Link to="/register">Register</Link>
+        Don’t have an account? <Link to={searchParams.get("template") ? "/register?template=" + encodeURIComponent(searchParams.get("template")) : "/register"}>Register</Link>
       </p>
     </div>
     </div>
