@@ -97,8 +97,7 @@ hr {
 }
 
 .resume-builder-container .education-input-group > input,
-.resume-builder-container .education-input-group > .resume-degree-control,
-.resume-builder-container .education-input-group > .delete-btn {
+.resume-builder-container .education-input-group > .resume-degree-control {
     width: 100%;
     height: 3.25rem;
     min-height: 3.25rem;
@@ -120,10 +119,7 @@ hr {
     padding: 0.75rem 1rem;
 }
 
-.resume-builder-container .education-input-group > .delete-btn {
-    max-width: none;
-    padding: 0 1rem;
-}
+
 
 .resume-date-field {
     min-width: 0;
@@ -856,21 +852,17 @@ button:hover {
 .skill-input-group input { min-width: 0; }
 
 .skill-input-group .delete-btn {
-  width: auto;
-  min-width: 5.5rem;
   justify-self: end;
-  margin: 0;
-  padding: 0.5rem 0.85rem;
 }
+
+
 
 @media (max-width: 550px) {
   .skill-input-group { gap: 0.5rem; padding: 0.75rem; }
-  .skill-input-group .delete-btn { min-width: 4.5rem; padding: 0.45rem 0.65rem; }
 }
 
 @media (max-width: 420px) {
   .skill-input-group { grid-template-columns: minmax(0, 1fr); }
-  .skill-input-group .delete-btn { justify-self: start; }
 }
 
 /* Keep every resume builder action button the same size across sections. */
@@ -904,14 +896,26 @@ button:hover {
 }
 
 .resume-builder-container .delete-btn {
-    margin-top: 0;
+    width: 10rem;
+    min-width: 0;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    justify-self: end;
+    margin: 0;
     padding: 0 1rem;
     font-weight: 600;
 }
 
-.resume-builder-container .skill-input-group .delete-btn {
-    width: 10rem;
-    min-width: 0;
+.resume-builder-container .experience-input-group > .delete-btn {
+    justify-self: start;
+}
+
+.resume-builder-container .education-input-group > .delete-btn {
+    align-self: center;
+}
+
+.resume-builder-container .project-input-group > .delete-btn {
+    align-self: center;
 }
 
 .resume-builder-container .pdf-btn {
@@ -1010,12 +1014,17 @@ button:hover {
     transform: none;
     box-shadow: none;
 }
-.resume-builder-steps li.is-complete > .resume-step-marker,
-.resume-builder-steps li.is-active > .resume-step-marker {
+.resume-builder-steps li.is-complete > .resume-step-marker {
     color: white !important;
     background: var(--color-accent) !important;
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px var(--bg-accent-subtle);
+}
+.resume-builder-steps li.is-active > .resume-step-marker {
+    color: white !important;
+    background: color-mix(in srgb, var(--color-electric-violet) 78%, white) !important;
+    border-color: color-mix(in srgb, var(--color-electric-violet) 78%, white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-electric-violet) 18%, transparent);
 }
 .resume-builder-steps li.is-locked > .resume-step-marker,
 .resume-builder-steps li.is-locked > .resume-step-marker:hover {
@@ -1155,8 +1164,7 @@ button:hover {
         padding-inline: clamp(0.65rem, 0.5rem + 0.4vw, 1rem);
         font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem);
     }
-    .resume-builder-container .delete-btn,
-    .resume-builder-container .skill-input-group .delete-btn {
+    .resume-builder-container .delete-btn {
         width: clamp(7rem, 6rem + 8vw, 10rem);
         min-width: 0;
     }

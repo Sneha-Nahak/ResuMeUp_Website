@@ -60,6 +60,23 @@ const getSavedTimestamp = (updatedAt) => {
   return Number.isNaN(timestamp) ? Date.now() : timestamp;
 };
 
+const formatLastSavedLabel = (timestamp) => {
+  const savedAt = new Date(timestamp);
+  if (Number.isNaN(savedAt.getTime())) return '';
+
+  const now = new Date();
+  const time = savedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (savedAt.toDateString() === now.toDateString()) return `Saved at ${time}`;
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (savedAt.toDateString() === yesterday.toDateString()) return `Saved yesterday at ${time}`;
+
+  const dateOptions = { month: 'short', day: 'numeric' };
+  if (savedAt.getFullYear() !== now.getFullYear()) dateOptions.year = 'numeric';
+  const date = savedAt.toLocaleDateString([], dateOptions);
+  return `Saved on ${date} at ${time}`;
+};
 // Share a pending request across StrictMode effect replays and briefly cache an expected empty-resume response.
 const resumeFetchCache = new Map();
 const RESUME_MISSING_CACHE_TTL_MS = 60_000;
@@ -172,6 +189,11 @@ const isValidWebUrl = (value) => {
   return Boolean(url && ["http:", "https:"].includes(url.protocol) && url.hostname);
 };
 
+const getProjectWebLinkError = (value) =>
+  hasValue(value) && !isValidWebUrl(value)
+    ? "Enter a valid URL beginning with http:// or https://."
+    : "";
+
 const isValidLinkedInUrl = (value) => {
   if (!hasValue(value)) return true;
   const url = parseResumeUrl(value);
@@ -184,13 +206,7 @@ const isValidGitHubUrl = (value) => {
   return Boolean(url && ["http:", "https:"].includes(url.protocol) && /(^|\.)github\.(com|io)$/i.test(url.hostname));
 };
 
-const isValidResumeLink = (value) => {
-  if (!hasValue(value)) return true;
-  const url = parseResumeUrl(value);
-  if (!url) return false;
-  if (["http:", "https:", "ftp:"].includes(url.protocol)) return Boolean(url.hostname);
-  return ["mailto:", "tel:", "sms:"].includes(url.protocol) && Boolean(url.pathname);
-};
+
 
 const PERSONAL_INFO_REQUIRED_MESSAGES = {
   name: "Enter your full name.",
@@ -380,7 +396,7 @@ const validateResumeStep = (step, data, templateId = "") => {
 
   const dateFields = step === 1 ? ["startYear", "endYear"] : ["startMonthYear", "endMonthYear"];
   const urlValidators = step === 4
-    ? { githubLink: isValidGitHubUrl, liveLink: isValidWebUrl, otherLink: isValidResumeLink }
+    ? { githubLink: isValidGitHubUrl, liveLink: isValidWebUrl, otherLink: isValidWebUrl }
     : {};
 
   return (data[spec.key] || []).flatMap((entry, index) => {
@@ -408,9 +424,7 @@ const validateResumeStep = (step, data, templateId = "") => {
       if (!isValid(entry[field])) {
         const requirement = field === "githubLink"
           ? "a link from github.com or github.io"
-          : field === "liveLink"
-            ? "a valid http:// or https:// link"
-            : "a valid http, https, ftp, mailto, tel, or sms link";
+          : "a valid URL beginning with http:// or https://";
         rowErrors.push(`${spec.label} ${index + 1}: ${RESUME_FIELD_LABELS[field]} must be ${requirement}.`);
       }
     });
@@ -478,6 +492,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
   const [skippedSteps, setSkippedSteps] = useState(() => new Set());
   const [stepErrors, setStepErrors] = useState([]);
   const [touchedPersonalFields, setTouchedPersonalFields] = useState({});
+  const [touchedProjectLinks, setTouchedProjectLinks] = useState({});
   const [contactFieldsValidated, setContactFieldsValidated] = useState(false);
   const [otherDegreeRows, setOtherDegreeRows] = useState(() => new Set());
   const [unsavedPromptOpen, setUnsavedPromptOpen] = useState(false);
@@ -933,9 +948,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
     saveToBackend(resumeDataRef.current);
   };
 
-  const lastSavedLabel = lastSavedAt
-    ? new Date(lastSavedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-    : "";
+  const lastSavedLabel = lastSavedAt ? formatLastSavedLabel(lastSavedAt) : "";
   const saveStatusMessage = resumeLoadState === "error"
     ? "Could not load the saved resume."
     : saveStatus === "loading"
@@ -951,7 +964,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
                 ? "Please wait before trying to save again."
                 : "Could not save. Retry to try again."
               : saveStatus === "saved"
-                ? "Saved" + (lastSavedLabel ? " at " + lastSavedLabel : "")
+                ? lastSavedLabel || "Saved"
                 : "Draft ready";
 
   useEffect(() => {
@@ -1313,7 +1326,7 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       <section hidden={activeStep !== 2}>
         <h3>Experience</h3>
         {experience.map((exp, i) => (
-          <div key={i} className="input-group">
+          <div key={i} className="input-group experience-input-group">
             <input
               placeholder="Company"
               value={exp.company}
@@ -1400,8 +1413,16 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
       {/* PROJECTS */}
       <section hidden={activeStep !== 4}>
         <h3>Projects</h3>
-        {projects.map((proj, i) => (
-          <div key={i} className="input-group">
+        {projects.map((proj, i) => {
+          const liveLinkKey = `${i}-liveLink`;
+          const otherLinkKey = `${i}-otherLink`;
+          const liveLinkError = getProjectWebLinkError(proj.liveLink);
+          const otherLinkError = getProjectWebLinkError(proj.otherLink);
+          const showLiveLinkError = Boolean(liveLinkError && (touchedProjectLinks[liveLinkKey] || (activeStep === 4 && stepErrors.length > 0)));
+          const showOtherLinkError = Boolean(otherLinkError && (touchedProjectLinks[otherLinkKey] || (activeStep === 4 && stepErrors.length > 0)));
+
+          return (
+          <div key={i} className="input-group project-input-group">
             <input
               placeholder="Project Title"
               value={proj.title}
@@ -1420,23 +1441,45 @@ const ResumeBuilder = ({ registerNavigationGuard }) => {
               onChange={(e) => updateProjectField(i, "githubLink", e.target.value)}
               onBlur={(e) => updateProjectField(i, "githubLink", e.target.value.trim())}
             />
-            <input
-              placeholder="Live Link"
-              value={proj.liveLink}
-              onChange={(e) => updateProjectField(i, "liveLink", e.target.value)}
-              onBlur={(e) => updateProjectField(i, "liveLink", e.target.value.trim())}
-            />
-            <input
-              placeholder="Other/Social Link (optional)"
-              value={proj.otherLink}
-              onChange={(e) => updateProjectField(i, "otherLink", e.target.value)}
-              onBlur={(e) => updateProjectField(i, "otherLink", e.target.value.trim())}
-            />
-            <button className="delete-btn" onClick={() => removeProject(i)}>
+            <div className="resume-field">
+              <input
+                type="url"
+                placeholder="Live Link"
+                value={proj.liveLink}
+                aria-invalid={showLiveLinkError}
+                aria-describedby={showLiveLinkError ? `project-live-link-error-${i}` : undefined}
+                onChange={(e) => updateProjectField(i, "liveLink", e.target.value)}
+                onBlur={(e) => {
+                  updateProjectField(i, "liveLink", e.target.value.trim());
+                  setTouchedProjectLinks((touched) => ({ ...touched, [liveLinkKey]: true }));
+                }}
+              />
+              {showLiveLinkError && <small id={`project-live-link-error-${i}`} className="resume-field-error">{liveLinkError}</small>}
+            </div>
+            <div className="resume-field">
+              <input
+                type="url"
+                placeholder="Other/Social Link (optional)"
+                value={proj.otherLink}
+                aria-invalid={showOtherLinkError}
+                aria-describedby={showOtherLinkError ? `project-other-link-error-${i}` : undefined}
+                onChange={(e) => updateProjectField(i, "otherLink", e.target.value)}
+                onBlur={(e) => {
+                  updateProjectField(i, "otherLink", e.target.value.trim());
+                  setTouchedProjectLinks((touched) => ({ ...touched, [otherLinkKey]: true }));
+                }}
+              />
+              {showOtherLinkError && <small id={`project-other-link-error-${i}`} className="resume-field-error">{otherLinkError}</small>}
+            </div>
+            <button className="delete-btn" onClick={() => {
+              removeProject(i);
+              setTouchedProjectLinks({});
+            }}>
               Delete
             </button>
           </div>
-        ))}
+          );
+        })}
         <button className="add-btn" type="button" onClick={addProject} aria-label="Add project" title="Add project">
           +
         </button>
