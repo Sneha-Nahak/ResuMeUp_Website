@@ -1,4 +1,4 @@
-.h-section-3 {
+:global(.h-section-3) {
   position: relative;
   z-index: 3;
   width: min(calc(100% - clamp(2rem, 5vw, 3rem)), 86rem);

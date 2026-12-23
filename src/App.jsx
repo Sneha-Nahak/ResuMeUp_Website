@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import Navbar from "./components/Navbar.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Footer from "./components/Footer";
+import { TextFieldStyles } from "./components/TextField";
 
 // New Component Imports
 import Templates from "./pages/Templates";
@@ -100,6 +101,7 @@ function App() {
 
   return (
     <div className="app-layout">
+      <TextFieldStyles />
       {!isDashboardRoute && <Navbar />}
 
       <div className="app-layout__content">

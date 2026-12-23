@@ -1,6 +1,7 @@
 import { FiDownload, FiEdit3, FiLayers } from "react-icons/fi";
 import RibbonCard from "./RibbonCard";
-import "../styles/aboutSection.css";
+import styles from "../styles/aboutSection.module.css";
+import { cx } from "../utils/classNames";
 
 const aboutItems = [
   {
@@ -27,9 +28,9 @@ const aboutItems = [
 ];
 
 const AboutSection = () => (
-  <section className="about-section" aria-label="About ResuMeUp">
-    <div className="about-section__details">
-      <div className="about-section__list">
+  <section className={cx(styles, "about-section")} aria-label="About ResuMeUp">
+    <div className={cx(styles, "about-section__details")}>
+      <div className={cx(styles, "about-section__list")}>
         {aboutItems.map((card) => (
           <RibbonCard card={card} key={card.number} />
         ))}

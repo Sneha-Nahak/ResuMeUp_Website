@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import TextField from "../components/TextField";
 import {
   constrainUsernameInput,
   normalizeEmail,
@@ -81,17 +82,20 @@ const Register = () => {
       <p className="auth-subtitle">Join ResuMeUp today</p>
       {error && <p className="auth-error" role="alert">{error}</p>}
       <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
-        <input
+        <TextField
+          variant="auth"
           id="register-username"
           name="username"
           type="text"
           placeholder="Username"
           required
           aria-label="Username"
-          aria-invalid={Boolean(fieldErrors.username)}
-          aria-describedby={fieldErrors.username
-            ? "register-username-hint register-username-error"
-            : "register-username-hint"}
+          error={fieldErrors.username}
+          errorId="register-username-error"
+          renderError={false}
+          helperText="Start with a letter. Letters and numbers only; no spaces or symbols. Up to 50 characters."
+          helperId="register-username-hint"
+          helperClassName="auth-field-hint"
           autoComplete="username"
           maxLength={50}
           value={username}
@@ -103,20 +107,19 @@ const Register = () => {
             setFieldErrors((current) => ({ ...current, username: validateUsername(normalizedUsername) }));
           }}
         />
-        <p className="auth-field-hint" id="register-username-hint">
-          Start with a letter. Letters and numbers only; no spaces or symbols. Up to 50 characters.
-        </p>
         {fieldErrors.username && <p className="auth-field-error" id="register-username-error" role="alert">{fieldErrors.username}</p>}
 
-        <input
+        <TextField
+          variant="auth"
           id="register-email"
           name="email"
           type="email"
           placeholder="Email Address"
           required
           aria-label="Email address"
-          aria-invalid={Boolean(fieldErrors.email)}
-          aria-describedby={fieldErrors.email ? "register-email-error" : undefined}
+          error={fieldErrors.email}
+          errorId="register-email-error"
+          renderError={false}
           autoComplete="email"
           value={email}
           disabled={isSubmitting}
@@ -130,17 +133,20 @@ const Register = () => {
         {fieldErrors.email && <p className="auth-field-error" id="register-email-error" role="alert">{fieldErrors.email}</p>}
 
         <div className="password-input-wrapper">
-          <input
+          <TextField
+            variant="auth"
             id="register-password"
             name="new-password"
             type={showPassword ? "text" : "password"}
             placeholder="Create Password"
             required
             aria-label="Create password"
-            aria-invalid={Boolean(fieldErrors.password)}
-            aria-describedby={fieldErrors.password
-              ? "register-password-hint register-password-error"
-              : "register-password-hint"}
+            error={fieldErrors.password}
+            errorId="register-password-error"
+            renderError={false}
+            helperText="Use at least 8 characters. Spaces are not allowed."
+            helperId="register-password-hint"
+            helperClassName="auth-field-hint"
             autoComplete="new-password"
             minLength={8}
             value={password}
@@ -172,21 +178,20 @@ const Register = () => {
           </button>
         </div>
 
-        <p className="auth-field-hint" id="register-password-hint">
-          Use at least 8 characters. Spaces are not allowed.
-        </p>
         {fieldErrors.password && <p className="auth-field-error" id="register-password-error" role="alert">{fieldErrors.password}</p>}
 
         <div className="password-input-wrapper">
-          <input
+          <TextField
+            variant="auth"
             id="register-confirm-password"
             name="confirm-password"
             type={showConfirmPassword ? "text" : "password"}
             placeholder="Confirm Password"
             required
             aria-label="Confirm password"
-            aria-invalid={Boolean(fieldErrors.confirmPassword)}
-            aria-describedby={fieldErrors.confirmPassword ? "register-confirm-password-error" : undefined}
+            error={fieldErrors.confirmPassword}
+            errorId="register-confirm-password-error"
+            renderError={false}
             autoComplete="new-password"
             value={confirmPassword}
             disabled={isSubmitting}

@@ -1,0 +1,115 @@
+.resume-unsaved-overlay {
+    position: fixed;
+    z-index: 3000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--bg-dark) 62%, transparent);
+    backdrop-filter: blur(3px);
+}
+.resume-unsaved-dialog {
+    position: relative;
+    width: min(100%, 28rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1rem;
+    box-shadow: 0 18px 50px color-mix(in srgb, var(--bg-dark) 24%, transparent);
+}
+.resume-unsaved-dialog .resume-unsaved-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0;
+    place-items: center;
+    color: var(--text-secondary) !important;
+    background: transparent !important;
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    box-shadow: none;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+.resume-unsaved-dialog .resume-unsaved-close:hover {
+    color: var(--text-primary) !important;
+    background: var(--bg-canvas) !important;
+}
+.resume-unsaved-dialog h2 {
+    margin: 0 0 0.6rem;
+    padding-right: 2rem;
+    color: var(--text-primary);
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem);
+}
+.resume-unsaved-dialog p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+.resume-unsaved-dialog .resume-unsaved-error {
+    margin-top: 0.75rem;
+    color: #a33636;
+    font-size: 0.88rem;
+}
+.resume-unsaved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.4rem;
+}
+.resume-unsaved-actions button {
+    width: auto;
+    min-height: 2.65rem;
+    margin: 0;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    box-shadow: none;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.resume-unsaved-actions .resume-unsaved-save {
+    color: var(--bg-surface);
+    background: var(--color-accent);
+}
+.resume-unsaved-actions .resume-unsaved-save:hover {
+    color: var(--text-primary);
+    background: var(--color-accent-hover);
+}
+.resume-unsaved-actions .resume-unsaved-stay {
+    color: var(--color-accent) !important;
+    background: var(--bg-surface) !important;
+    border-color: var(--border-subtle);
+}
+.resume-unsaved-actions .resume-unsaved-stay:hover {
+    background: var(--bg-accent-subtle) !important;
+}
+.resume-unsaved-actions .resume-unsaved-leave {
+    color: var(--text-secondary) !important;
+    background: transparent !important;
+}
+.resume-unsaved-actions .resume-unsaved-leave:hover {
+    color: var(--text-primary) !important;
+    background: var(--bg-canvas) !important;
+}
+.resume-unsaved-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+@media (max-width: 550px) {
+    .resume-unsaved-actions { flex-direction: column; }
+    .resume-unsaved-actions button { width: 100%; }
+}
+

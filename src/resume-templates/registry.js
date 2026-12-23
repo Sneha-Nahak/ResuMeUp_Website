@@ -1,7 +1,25 @@
 export const RESUME_TEMPLATES = [
-  { id: "modern", name: "Modern", description: "A confident accent color and a clear two-column layout.", supportsAccentColor: true },
-  { id: "classic", name: "Classic", description: "A familiar, centered header with traditional section styling.", supportsAccentColor: false },
-  { id: "minimal", name: "Minimal", description: "A compact monochrome layout with quiet visual hierarchy.", supportsAccentColor: false },
+  {
+    id: "modern",
+    category: "modern",
+    name: "Modern",
+    description: "A confident accent color and a clear two-column layout.",
+    useAccentColor: true,
+  },
+  {
+    id: "classic",
+    category: "classic",
+    name: "Classic",
+    description: "A familiar, centered header with traditional section styling.",
+    useAccentColor: false,
+  },
+  {
+    id: "minimal",
+    category: "minimal",
+    name: "Minimal",
+    description: "A compact monochrome layout with quiet visual hierarchy.",
+    useAccentColor: false,
+  },
 ];
 
 export const DEFAULT_RESUME_ACCENT_COLOR = "#188b7f";

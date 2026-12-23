@@ -48,45 +48,10 @@
 }
 
 /* ---------- INPUTS ---------- */
-.auth-container input {
-  width: 100%;
-  padding: 0.9rem 1rem;
-  margin: 0.6rem 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  font-size: 1rem;
-  font-family: inherit;
-  transition: all 0.3s ease;
-  background-color: var(--bg-surface);
-}
-
-.auth-container input:focus {
-  outline: none;
-  border-color: var(--color-accent);
-  background-color: var(--bg-surface);
-  box-shadow: 0 0 6px var(--bg-accent-subtle);
-}
-
-.auth-container input[aria-invalid="true"] {
-  border-color: #b42318;
-}
-
-.auth-container input[aria-invalid="true"]:focus {
-  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
-}
-
 .auth-field-error {
   margin: 0.1rem 0 0.45rem;
   color: #b42318;
   font-size: 0.76rem;
-  line-height: 1.4;
-  text-align: left;
-}
-
-.auth-field-hint {
-  margin: -0.2rem 0 0.55rem;
-  color: #6e7b71;
-  font-size: 0.72rem;
   line-height: 1.4;
   text-align: left;
 }
@@ -96,7 +61,7 @@
   width: 100%;
 }
 
-.auth-container .password-input-wrapper input {
+.auth-container .password-input-wrapper .text-field {
   padding-right: 3.25rem;
 }
 

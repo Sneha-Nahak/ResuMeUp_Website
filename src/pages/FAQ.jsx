@@ -2,7 +2,9 @@ import { useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaArrowRight, FaChevronDown, FaFileAlt, FaSearch } from "react-icons/fa";
 import { UserContext } from "../context/UserContext";
-import "../styles/faq.css";
+import TextField from "../components/TextField";
+import styles from "../styles/faq.module.css";
+import { cx } from "../utils/classNames";
 
 const faqCategories = [
   {
@@ -41,7 +43,7 @@ const faqCategories = [
       },
       {
         question: "Does the builder save my changes automatically?",
-        answer: "No. Select Save draft to save your changes. Download also saves the current resume before opening your browser\'s print dialog. The status above the builder shows whether your changes are unsaved or saved.",
+        answer: "No. Select Save draft to save your changes. Download also saves the current resume before opening your browser's print dialog. The status above the builder shows whether your changes are unsaved or saved.",
       },
       {
         question: "What happens if I move to another step before my changes are saved?",
@@ -191,16 +193,17 @@ const FAQ = ({ dashboardMode = false }) => {
   );
 
   return (
-    <section className={"faq-page" + (dashboardMode ? " faq-page--dashboard" : "")} aria-labelledby="faq-title">
-      <div className="faq-page-inner">
-        <header className="faq-hero">
-          <div className="faq-hero-copy">
-            <span className="faq-eyebrow"><FaFileAlt aria-hidden="true" /> RESUME BUILDER HELP</span>
+    <section className={cx(styles, "faq-page" + (dashboardMode ? " faq-page--dashboard" : ""))} aria-labelledby="faq-title">
+      <div className={cx(styles, "faq-page-inner")}>
+        <header className={cx(styles, "faq-hero")}>
+          <div className={cx(styles, "faq-hero-copy")}>
+            <span className={cx(styles, "faq-eyebrow")}><FaFileAlt aria-hidden="true" /> RESUME BUILDER HELP</span>
             <h1 id="faq-title">Good questions.<br /><span>Stronger resumes.</span></h1>
             <p>Find clear answers for getting started, using the builder, saving your work, and polishing your resume.</p>
-            <div className="faq-search" role="search">
+            <div className={cx(styles, "faq-search")} role="search">
               <FaSearch aria-hidden="true" />
-              <input
+              <TextField
+                variant="search"
                 type="search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
@@ -213,30 +216,30 @@ const FAQ = ({ dashboardMode = false }) => {
                 </button>
               )}
             </div>
-            <p className="faq-result-count" role="status">
+            <p className={cx(styles, "faq-result-count")} role="status">
               {resultCount} {resultCount === 1 ? "answer" : "answers"}{searchQuery ? " found" : " available"}
             </p>
           </div>
 
-          <aside className="faq-start-card">
-            <span className="faq-start-icon"><FaFileAlt aria-hidden="true" /></span>
-            <span className="faq-start-kicker">NEW TO RESUMEUP?</span>
+          <aside className={cx(styles, "faq-start-card")}>
+            <span className={cx(styles, "faq-start-icon")}><FaFileAlt aria-hidden="true" /></span>
+            <span className={cx(styles, "faq-start-kicker")}>NEW TO RESUMEUP?</span>
             <h2>Build your resume in three parts</h2>
             <ol>
               <li><span>01</span> Add your contact and career details</li>
               <li><span>02</span> Choose a template and preview your resume</li>
               <li><span>03</span> Save a draft or download a PDF</li>
             </ol>
-            <Link to="/dashboard/builder" className="faq-builder-link">
+            <Link to="/dashboard/builder" className={cx(styles, "faq-builder-link")}>
               Open resume builder <FaArrowRight aria-hidden="true" />
             </Link>
           </aside>
         </header>
 
-        <nav className="faq-category-filters" aria-label="Filter FAQ by topic">
+        <nav className={cx(styles, "faq-category-filters")} aria-label="Filter FAQ by topic">
           <button
             type="button"
-            className={"faq-filter" + (activeCategory === "all" ? " active" : "")}
+            className={cx(styles, "faq-filter" + (activeCategory === "all" ? " active" : ""))}
             aria-pressed={activeCategory === "all"}
             onClick={() => setActiveCategory("all")}
           >
@@ -246,7 +249,7 @@ const FAQ = ({ dashboardMode = false }) => {
             <button
               key={category.id}
               type="button"
-              className={"faq-filter" + (activeCategory === category.id ? " active" : "")}
+              className={cx(styles, "faq-filter" + (activeCategory === category.id ? " active" : ""))}
               aria-pressed={activeCategory === category.id}
               onClick={() => setActiveCategory(category.id)}
             >
@@ -255,23 +258,23 @@ const FAQ = ({ dashboardMode = false }) => {
           ))}
         </nav>
 
-        <div className="faq-content">
+        <div className={cx(styles, "faq-content")}>
           {filteredCategories.length > 0 ? (
             filteredCategories.map((category) => (
-              <section className="faq-topic" id={"faq-" + category.id} key={category.id}>
-                <div className="faq-topic-heading">
+              <section className={cx(styles, "faq-topic")} id={"faq-" + category.id} key={category.id}>
+                <div className={cx(styles, "faq-topic-heading")}>
                   <div><span>RESUMEUP GUIDE</span><h2>{category.label}</h2></div>
-                  <span className="faq-topic-count">{category.questions.length} topics</span>
+                  <span className={cx(styles, "faq-topic-count")}>{category.questions.length} topics</span>
                 </div>
-                <div className="faq-question-list">
+                <div className={cx(styles, "faq-question-list")}>
                   {category.questions.map((item, index) => (
-                    <details className="faq-question" key={item.question}>
+                    <details className={cx(styles, "faq-question")} key={item.question}>
                       <summary>
-                        <span className="faq-question-number">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="faq-question-title">{item.question}</span>
-                        <FaChevronDown className="faq-question-chevron" aria-hidden="true" />
+                        <span className={cx(styles, "faq-question-number")}>{String(index + 1).padStart(2, "0")}</span>
+                        <span className={cx(styles, "faq-question-title")}>{item.question}</span>
+                        <FaChevronDown className={cx(styles, "faq-question-chevron")} aria-hidden="true" />
                       </summary>
-                      <div className="faq-answer">
+                      <div className={cx(styles, "faq-answer")}>
                         <p>{item.answer}</p>
                         {item.link && (
                           <Link to={item.link.href === "/contact-us" ? contactPath : item.link.href}>
@@ -285,8 +288,8 @@ const FAQ = ({ dashboardMode = false }) => {
               </section>
             ))
           ) : (
-            <div className="faq-empty-state">
-              <span className="faq-start-icon"><FaSearch aria-hidden="true" /></span>
+            <div className={cx(styles, "faq-empty-state")}>
+              <span className={cx(styles, "faq-start-icon")}><FaSearch aria-hidden="true" /></span>
               <h2>No answers match that search</h2>
               <p>Try a different word or reset the filters to browse every topic.</p>
               <button type="button" onClick={() => { setSearchQuery(""); setActiveCategory("all"); }}>
@@ -296,9 +299,9 @@ const FAQ = ({ dashboardMode = false }) => {
           )}
         </div>
 
-        <footer className="faq-contact-card">
+        <footer className={cx(styles, "faq-contact-card")}>
           <div>
-            <span className="faq-contact-kicker">NEED MORE HELP?</span>
+            <span className={cx(styles, "faq-contact-kicker")}>NEED MORE HELP?</span>
             <h2>We’re here to help you move forward.</h2>
             <p>Tell us what you’re trying to do and include any error message you see.</p>
           </div>

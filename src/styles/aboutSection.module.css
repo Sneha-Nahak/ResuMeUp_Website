@@ -12,7 +12,7 @@
 }
 
 .about-section__details,
-.about-section__item-copy {
+:global(.about-section__item-copy) {
   min-width: 0;
 }
 
@@ -29,7 +29,7 @@
   gap: clamp(1rem, 4vw, 3rem);
   margin: 0 auto;
 }
-.about-section__list > .ribbon-card-wrapper {
+.about-section__list > :global(.ribbon-card-wrapper) {
   width: 100%;
   min-width: 0;
   max-width: 310px;
@@ -37,11 +37,11 @@
   transition: none;
 }
 
-.about-section__list > .ribbon-card-wrapper:hover {
+.about-section__list > :global(.ribbon-card-wrapper):hover {
   transform: none;
 }
 
-.about-section__item {
+:global(.about-section__item) {
   display: flex;
   min-width: 0;
   min-height: 9rem;
@@ -56,14 +56,14 @@
   text-align: center;
 }
 
-.about-section__number {
+:global(.about-section__number) {
   color: var(--color-accent);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
 
-.about-section__item h3 {
+:global(.about-section__item) h3 {
   margin: 0;
   padding-left: 0;
   color: var(--text-primary);
@@ -72,11 +72,11 @@
   line-height: 1.4;
 }
 
-.about-section__item h3::before {
+:global(.about-section__item) h3::before {
   content: none;
 }
 
-.home-content .about-section__item p {
+:global(.home-content) :global(.about-section__item) p {
   max-width: 30ch;
   margin: 0;
   color: var(--text-secondary);
@@ -85,19 +85,19 @@
   text-align: center;
 }
 
-.about-section__list .ribbon-card-wrapper {
+.about-section__list :global(.ribbon-card-wrapper) {
   height: 100%;
 }
 
-.about-section__list .ribbon-card-title {
+.about-section__list :global(.ribbon-card-title) {
   padding-left: 0;
 }
 
-.about-section__list .ribbon-card-title::before {
+.about-section__list :global(.ribbon-card-title)::before {
   content: none;
 }
 
-.home-content .about-section__list .ribbon-card-body {
+:global(.home-content) .about-section__list :global(.ribbon-card-body) {
   max-width: 30ch;
   margin: 0;
   color: var(--text-secondary);
@@ -136,7 +136,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .about-section__item {
+  :global(.about-section__item) {
     min-height: auto;
   }
 }
@@ -148,7 +148,7 @@
     border-radius: 1.25rem;
   }
 
-  .about-section__item {
+  :global(.about-section__item) {
     padding: 1.35rem 1rem;
   }
 
@@ -169,7 +169,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .about-section__list > .ribbon-card-wrapper:last-child:nth-child(odd) {
+  .about-section__list > :global(.ribbon-card-wrapper):last-child:nth-child(odd) {
     grid-column: 1 / -1;
     width: 100%;
     justify-self: center;

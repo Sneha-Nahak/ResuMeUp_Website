@@ -1,19 +1,19 @@
-.blog-container {
+.career-tips-container {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
 }
 
-
-.page-container {
+/* Re-defining shared structure for component layout */
+:global(.page-container) {
     min-height: 100vh;
-    padding-top: 70px; 
+    padding-top: 70px; /* Space for fixed Navbar */
     display: flex;
     justify-content: center;
     align-items: center;
     padding-bottom: 50px;
 }
 
-.coming-soon-card {
+:global(.coming-soon-card) {
     background-color: var(--bg-surface);
     padding: 3rem;
     border-radius: 12px;
@@ -21,29 +21,29 @@
     text-align: center;
     max-width: 500px;
     width: 90%;
-    border-left: 5px solid var(--color-accent);
+    border-left: 5px solid var(--color-accent); /* Accent bar */
     transition: transform 0.3s ease;
 }
 
-.coming-soon-card:hover {
+:global(.coming-soon-card):hover {
     transform: translateY(-5px);
 }
 
-.coming-soon-card h1 {
+:global(.coming-soon-card) h1 {
     font-size: 2.5rem;
     color: var(--color-accent);
     margin-bottom: 0.5rem;
     font-weight: 700;
 }
 
-.coming-soon-card p {
+:global(.coming-soon-card) p {
     font-size: 1.1rem;
     color: var(--text-secondary);
     line-height: 1.5;
     margin-top: 10px;
 }
 
-.coming-soon-card p:first-of-type {
+:global(.coming-soon-card) p:first-of-type {
     font-size: 1.5rem;
     color: var(--text-primary);
     font-weight: 600;

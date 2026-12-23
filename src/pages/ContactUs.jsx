@@ -8,7 +8,9 @@ import {
   FaQuestionCircle,
 } from "react-icons/fa";
 import { UserContext } from "../context/UserContext";
-import "../styles/contactUs.css";
+import TextField from "../components/TextField";
+import styles from "../styles/contactUs.module.css";
+import { cx } from "../utils/classNames";
 
 const SUPPORT_EMAIL = "support@resmeup.com";
 
@@ -49,16 +51,16 @@ const ContactUs = ({ dashboardMode = false }) => {
   if (user && !dashboardMode) return <Navigate to="/dashboard/contact" replace />;
 
   return (
-    <PageContainer className={"contact-page" + (dashboardMode ? " contact-page--dashboard" : "")}>
-      <div className="contact-page-inner">
-        <header className="contact-intro">
+    <PageContainer className={cx(styles, "contact-page" + (dashboardMode ? " contact-page--dashboard" : ""))}>
+      <div className={cx(styles, "contact-page-inner")}>
+        <header className={cx(styles, "contact-intro")}>
           <div>
-            <span className="contact-eyebrow"><FaEnvelope aria-hidden="true" /> RESUMEUP SUPPORT</span>
+            <span className={cx(styles, "contact-eyebrow")}><FaEnvelope aria-hidden="true" /> RESUMEUP SUPPORT</span>
             <h1>How can we help?</h1>
             <p>Tell us what you need help with. We’ll make sure your message has the details needed to get you pointed in the right direction.</p>
           </div>
-          <div className="contact-intro-actions">
-            <a className="contact-email-pill" href={"mailto:" + SUPPORT_EMAIL}>
+          <div className={cx(styles, "contact-intro-actions")}>
+            <a className={cx(styles, "contact-email-pill")} href={"mailto:" + SUPPORT_EMAIL}>
               <span><FaEnvelope aria-hidden="true" /></span>
               <span><small>EMAIL SUPPORT</small><strong>{SUPPORT_EMAIL}</strong></span>
               <FaArrowRight aria-hidden="true" />
@@ -66,21 +68,22 @@ const ContactUs = ({ dashboardMode = false }) => {
           </div>
         </header>
 
-        <div className="contact-layout">
-          <section className="contact-form-card" aria-labelledby="contact-form-title">
-            <div className="contact-card-heading">
-              <span className="contact-card-icon"><FaPaperPlane aria-hidden="true" /></span>
+        <div className={cx(styles, "contact-layout")}>
+          <section className={cx(styles, "contact-form-card")} aria-labelledby="contact-form-title">
+            <div className={cx(styles, "contact-card-heading")}>
+              <span className={cx(styles, "contact-card-icon")}><FaPaperPlane aria-hidden="true" /></span>
               <div>
                 <h2 id="contact-form-title">Send us a message</h2>
                 <p>Complete the form and we’ll open a prepared email for you to review and send.</p>
               </div>
             </div>
 
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <div className="contact-form-row">
-                <label className="contact-field">
+            <form className={cx(styles, "contact-form")} onSubmit={handleSubmit}>
+              <div className={cx(styles, "contact-form-row")}>
+                <label className={cx(styles, "contact-field")}>
                   <span>Your name</span>
-                  <input
+                  <TextField
+                    variant="contact"
                     type="text"
                     name="name"
                     autoComplete="name"
@@ -90,9 +93,10 @@ const ContactUs = ({ dashboardMode = false }) => {
                     required
                   />
                 </label>
-                <label className="contact-field">
+                <label className={cx(styles, "contact-field")}>
                   <span>Email address</span>
-                  <input
+                  <TextField
+                    variant="contact"
                     type="email"
                     name="email"
                     autoComplete="email"
@@ -104,7 +108,7 @@ const ContactUs = ({ dashboardMode = false }) => {
                 </label>
               </div>
 
-              <label className="contact-field">
+              <label className={cx(styles, "contact-field")}>
                 <span>What do you need help with?</span>
                 <select name="topic" value={form.topic} onChange={handleChange}>
                   <option>Resume builder</option>
@@ -116,9 +120,11 @@ const ContactUs = ({ dashboardMode = false }) => {
                 </select>
               </label>
 
-              <label className="contact-field">
+              <label className={cx(styles, "contact-field")}>
                 <span>Your message</span>
-                <textarea
+                <TextField
+                  variant="contact"
+                  multiline
                   name="message"
                   value={form.message}
                   onChange={handleChange}
@@ -127,35 +133,35 @@ const ContactUs = ({ dashboardMode = false }) => {
                   maxLength="3000"
                   required
                 />
-                <small className="contact-character-count">{form.message.length}/3000</small>
+                <small className={cx(styles, "contact-character-count")}>{form.message.length}/3000</small>
               </label>
 
-              <div className="contact-form-footer">
+              <div className={cx(styles, "contact-form-footer")}>
                 <p><FaInfoCircle aria-hidden="true" /> Please don’t include passwords or sensitive ID numbers.</p>
-                <button type="submit" className="contact-submit-button">
+                <button type="submit" className={cx(styles, "contact-submit-button")}>
                   Open email draft <FaArrowRight aria-hidden="true" />
                 </button>
               </div>
             </form>
 
             {draftNotice && (
-              <p className="contact-draft-notice" role="status">
+              <p className={cx(styles, "contact-draft-notice")} role="status">
                 Your email app should open with your details filled in. Review the message and send it there. If it doesn’t open, email us at{" "}
                 <a href={"mailto:" + SUPPORT_EMAIL}>{SUPPORT_EMAIL}</a>.
               </p>
             )}
           </section>
 
-          <aside className="contact-help-column">
-            <section className="contact-help-card">
-              <span className="contact-side-icon"><FaQuestionCircle aria-hidden="true" /></span>
-              <span className="contact-side-kicker">NEED AN ANSWER QUICKLY?</span>
+          <aside className={cx(styles, "contact-help-column")}>
+            <section className={cx(styles, "contact-help-card")}>
+              <span className={cx(styles, "contact-side-icon")}><FaQuestionCircle aria-hidden="true" /></span>
+              <span className={cx(styles, "contact-side-kicker")}>NEED AN ANSWER QUICKLY?</span>
               <h2>Start with the help center</h2>
               <p>Browse answers about creating, saving, and downloading your resume.</p>
               <Link to={faqPath}>Explore frequently asked questions <FaArrowRight aria-hidden="true" /></Link>
             </section>
 
-            <section className="contact-guidance-card">
+            <section className={cx(styles, "contact-guidance-card")}>
               <h2>Help us help you</h2>
               <p>For a faster reply, include:</p>
               <ul>
@@ -163,7 +169,7 @@ const ContactUs = ({ dashboardMode = false }) => {
                 <li>What you expected to happen</li>
                 <li>Any exact error message you saw</li>
               </ul>
-              <p className="contact-privacy-note">
+              <p className={cx(styles, "contact-privacy-note")}>
                 We only need details about the issue. Don’t send your password, government ID, or financial information.
               </p>
               <Link to="/privacy-&-policy">Read our Privacy Policy</Link>

@@ -247,7 +247,7 @@
 .dashboard-tip-card > span:not(.dashboard-tip-icon):not(.dashboard-section-kicker) { color: #78867d; font-size: 0.64rem; line-height: 1.55; }
 .dashboard-tip-card > em { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 0.65rem; color: var(--color-accent); font-size: 0.65rem; font-style: normal; font-weight: 600; }
 .dashboard-tip-card > em svg { font-size: 0.62rem; }
-.dashboard-content > .resume-builder-container {
+.dashboard-content > :global(.resume-builder-container) {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -256,12 +256,12 @@
   border-radius: 1rem;
   box-shadow: 0 6px 20px color-mix(in srgb, var(--color-forest) 5%, transparent);
 }
-.dashboard-content > .resume-builder-container:hover { box-shadow: 0 8px 24px color-mix(in srgb, var(--color-forest) 7%, transparent); }
-.dashboard-content > .page-container { min-height: 30rem; padding: 2rem 0; }
-.dashboard-content .coming-soon-card { width: 100%; max-width: 42rem; padding: clamp(1.6rem, 5vw, 3rem); border: 1px solid #e5eee7; border-left: 4px solid var(--color-accent); border-radius: 1rem; box-shadow: 0 8px 22px color-mix(in srgb, var(--color-forest) 7%, transparent); }
-.dashboard-content .coming-soon-card h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
-.dashboard-content .coming-soon-card p { font-size: 0.9rem; }
-.dashboard-content .coming-soon-card p:first-of-type { margin: 1rem 0 0.75rem; font-size: 1.1rem; }
+.dashboard-content > :global(.resume-builder-container):hover { box-shadow: 0 8px 24px color-mix(in srgb, var(--color-forest) 7%, transparent); }
+.dashboard-content > :global(.page-container) { min-height: 30rem; padding: 2rem 0; }
+.dashboard-content :global(.coming-soon-card) { width: 100%; max-width: 42rem; padding: clamp(1.6rem, 5vw, 3rem); border: 1px solid #e5eee7; border-left: 4px solid var(--color-accent); border-radius: 1rem; box-shadow: 0 8px 22px color-mix(in srgb, var(--color-forest) 7%, transparent); }
+.dashboard-content :global(.coming-soon-card) h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.dashboard-content :global(.coming-soon-card) p { font-size: 0.9rem; }
+.dashboard-content :global(.coming-soon-card) p:first-of-type { margin: 1rem 0 0.75rem; font-size: 1.1rem; }
 
 @media (max-width: 1250px) {
   .dashboard-content { padding-right: 2rem; padding-left: 2rem; }
@@ -315,8 +315,8 @@
   .dashboard-bottom-grid { gap: 0.75rem; }
   .dashboard-steps-card, .dashboard-tip-card { padding: 1rem; }
   .dashboard-steps-list { gap: 0.85rem; }
-  .dashboard-content > .resume-builder-container { padding: 1rem; }
-  .dashboard-content > .page-container { min-height: 24rem; }
+  .dashboard-content > :global(.resume-builder-container) { padding: 1rem; }
+  .dashboard-content > :global(.page-container) { min-height: 24rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

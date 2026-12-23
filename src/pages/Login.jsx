@@ -1,6 +1,7 @@
 import { useState, useContext } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { UserContext } from "../context/UserContext";
+import TextField from "../components/TextField";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { normalizeEmail, validateEmail, validateLoginPassword } from "../utils/authValidation.js";
 import "../styles/form.css";
@@ -66,15 +67,17 @@ const Login = () => {
       <p className="demo-login-note">Demo credentials are prefilled. Reset the form to use your own.</p>
       {error && <p className="auth-error" role="alert">{error}</p>}
       <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
-        <input
+        <TextField
+          variant="auth"
           id="login-email"
           name="email"
           type="email"
           placeholder="Email Address"
           required
           aria-label="Email address"
-          aria-invalid={Boolean(fieldErrors.email)}
-          aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
+          error={fieldErrors.email}
+          errorId="login-email-error"
+          renderError={false}
           autoComplete="email"
           value={email}
           disabled={isSubmitting}
@@ -92,15 +95,17 @@ const Login = () => {
         {fieldErrors.email && <p className="auth-field-error" id="login-email-error" role="alert">{fieldErrors.email}</p>}
 
         <div className="password-input-wrapper">
-          <input
+          <TextField
+            variant="auth"
             id="login-password"
             name="password"
             type={showPassword ? "text" : "password"}
             placeholder="Password"
             required
             aria-label="Password"
-            aria-invalid={Boolean(fieldErrors.password)}
-            aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+            error={fieldErrors.password}
+            errorId="login-password-error"
+            renderError={false}
             autoComplete="current-password"
             value={password}
             disabled={isSubmitting}

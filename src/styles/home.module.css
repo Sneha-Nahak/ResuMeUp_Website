@@ -1,4 +1,4 @@
-.home-page {
+:global(.home-page) {
   --home-navbar-height: var(--navbar-height, 5rem);
   position: relative;
   isolation: isolate;
@@ -11,7 +11,7 @@
 }
 
 @media (min-width: 128.01rem) {
-  .home-page {
+  :global(.home-page) {
     max-width: 90rem;
   }
 }
@@ -24,9 +24,9 @@
   pointer-events: none;
 }
 
-.home-page > .home-hero,
-.home-page > .h-section-2,
-.home-page > .h-section-3 {
+:global(.home-page) > .home-hero,
+:global(.home-page) > .h-section-2,
+:global(.home-page) > :global(.h-section-3) {
   position: relative;
   z-index: 1;
 }

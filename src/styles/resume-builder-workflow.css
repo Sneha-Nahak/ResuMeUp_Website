@@ -1,0 +1,248 @@
+/* Keep skill delete controls compact instead of stretching them across half a row. */
+.skill-input-group {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.skill-input-group input { min-width: 0; }
+
+.skill-input-group .delete-btn {
+  justify-self: end;
+}
+
+
+
+@media (max-width: 550px) {
+  .skill-input-group { gap: 0.5rem; padding: 0.75rem; }
+}
+
+@media (max-width: 420px) {
+  .skill-input-group { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep every resume builder action button the same size across sections. */
+.resume-builder-container button {
+    width: 10rem;
+    max-width: 100%;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1rem;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.resume-builder-container .add-btn {
+    background-color: var(--color-accent) !important;
+    box-shadow: 0 4px 8px color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.resume-builder-container .add-btn:hover {
+    background-color: var(--color-accent-hover) !important;
+    color: var(--text-primary);
+    box-shadow: 0 6px 12px color-mix(in srgb, var(--color-accent-hover) 40%, transparent);
+}
+
+.resume-builder-container .delete-btn {
+    width: 10rem;
+    min-width: 0;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    justify-self: end;
+    margin: 0;
+    padding: 0 1rem;
+    font-weight: 600;
+}
+
+.resume-builder-container .experience-input-group > .delete-btn {
+    justify-self: start;
+}
+
+.resume-builder-container .education-input-group > .delete-btn {
+    align-self: center;
+}
+
+.resume-builder-container .project-input-group > .delete-btn {
+    align-self: center;
+}
+
+.resume-builder-container .pdf-btn {
+    width: 10rem;
+    padding: 0 1rem;
+    font-size: 1rem;
+    letter-spacing: 0;
+}
+
+
+.resume-save-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin: -0.5rem 0 1.5rem;
+}
+.resume-save-status {
+    margin-right: auto;
+    color: #657269;
+    font-size: 0.85rem;
+}
+.resume-save-status.is-saving,
+.resume-save-status.is-unsaved { color: #8a6417; }
+.resume-save-status.is-error { color: #a33636; }
+.resume-step-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.resume-step-fieldset section[hidden],
+.resume-review-step[hidden] { display: none !important; }
+.resume-workflow { display: block; }
+.resume-workflow-content { min-width: 0; }
+.resume-step-hint {
+    margin: 0 0 1rem;
+    color: #657269;
+    font-size: 0.85rem;
+}
+.resume-step-errors {
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 1rem;
+    color: #8b3333;
+    background: #fff5f4;
+    border: 1px solid #efceca;
+    border-radius: var(--border-radius);
+    font-size: 0.85rem;
+}
+.resume-step-errors ul { margin: 0.35rem 0 0 1.2rem; }
+.resume-step-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+.resume-step-navigation { margin: 0 0 1.5rem; }
+.resume-step-navigation .pdf-btn { margin-top: 0; }
+.resume-builder-container .resume-retry-button {
+    width: auto;
+    min-width: 5rem;
+    background: transparent !important;
+    color: var(--color-accent) !important;
+    border: 1px solid var(--border-subtle);
+    box-shadow: none;
+}
+.resume-builder-container .resume-save-button { min-width: 10rem; }
+.resume-builder-container .add-btn {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.resume-builder-container .resume-back-button {
+    background: transparent !important;
+    color: var(--color-accent) !important;
+    border: 1px solid var(--color-accent);
+    box-shadow: none;
+}
+.resume-builder-container .resume-back-button:hover {
+    background: var(--bg-accent-subtle) !important;
+    color: var(--color-accent) !important;
+}
+
+@media (max-width: 700px) {
+    .resume-save-bar { flex-wrap: wrap; }
+    .resume-save-status { flex: 1 1 100%; }
+}
+
+@media (max-width: 420px) {
+    .resume-builder-container .resume-step-navigation { gap: 0.5rem; }
+    .resume-builder-container .resume-step-navigation button {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        padding: 0 0.4rem;
+        font-size: 0.85rem;
+    }
+}
+
+
+
+.resume-builder-container button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+@media screen {
+    .resume-builder-container {
+        font-size: clamp(0.9rem, 0.84rem + 0.2vw, 1rem);
+    }
+    .resume-builder-container input,
+    .resume-builder-container textarea {
+        padding: clamp(0.7rem, 0.65rem + 0.45vw, 0.9rem) clamp(0.75rem, 0.65rem + 0.7vw, 1rem);
+        font-size: clamp(0.88rem, 0.82rem + 0.2vw, 1rem);
+    }
+    .resume-degree-control .MuiOutlinedInput-root { font-size: clamp(0.88rem, 0.82rem + 0.2vw, 1rem); }
+    .resume-degree-control .MuiSelect-select {
+        padding: clamp(0.7rem, 0.65rem + 0.45vw, 0.9rem) 3rem clamp(0.7rem, 0.65rem + 0.45vw, 0.9rem) clamp(0.75rem, 0.65rem + 0.7vw, 1rem) !important;
+    }
+    .resume-builder-container textarea {
+        min-height: clamp(6rem, 5rem + 3vw, 7.5rem);
+    }
+    .resume-current-role { font-size: clamp(0.82rem, 0.78rem + 0.2vw, 0.95rem); }
+    .resume-step-fieldset > section > h3 {
+        margin-bottom: clamp(0.9rem, 0.75rem + 0.8vw, 1.5rem);
+        font-size: clamp(1.15rem, 1rem + 0.8vw, 1.6rem);
+    }
+    .resume-builder-container button {
+        width: min(10rem, 100%);
+        height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        min-height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        padding-inline: clamp(0.65rem, 0.5rem + 0.4vw, 1rem);
+        font-size: clamp(0.85rem, 0.8rem + 0.25vw, 1rem);
+    }
+    .resume-builder-container .delete-btn {
+        width: clamp(7rem, 6rem + 8vw, 10rem);
+        min-width: 0;
+    }
+    .resume-builder-container .resume-save-button {
+        min-width: clamp(7rem, 6.5rem + 6vw, 10rem);
+    }
+    .resume-builder-container .resume-retry-button {
+        min-width: clamp(4.5rem, 4rem + 1vw, 5rem);
+    }
+    .resume-builder-container .pdf-btn {
+        width: clamp(8rem, 7.5rem + 5vw, 10rem);
+    }
+    .resume-builder-container .add-btn {
+        width: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        min-width: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        min-height: clamp(2.5rem, 2.35rem + 0.6vw, 2.75rem);
+        font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.6rem);
+    }
+
+    .resume-builder-container .resume-step-navigation button {
+        font-size: clamp(0.82rem, 0.78rem + 0.22vw, 0.95rem);
+    }
+    .resume-save-status,
+    .resume-step-hint,
+    .resume-step-errors {
+        font-size: clamp(0.78rem, 0.74rem + 0.16vw, 0.88rem);
+    }
+
+}
+

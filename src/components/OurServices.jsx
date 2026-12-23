@@ -9,7 +9,8 @@ import {
   FiGrid,
   FiUser
 } from "react-icons/fi";
-import "../styles/ourServices.css";
+import styles from "../styles/ourServices.module.css";
+import { cx } from "../utils/classNames";
 
 const serviceSteps = [
   {
@@ -65,23 +66,23 @@ const OurServices = () => {
   const showStep = (index) => setActiveIndex((index + totalSteps) % totalSteps);
 
   return (
-    <section className="our-services" aria-labelledby="our-services-title">
-      <div className="our-services__header">
-        <div className="our-services__heading">
-          <p className="our-services__eyebrow"><span aria-hidden="true" />Our process</p>
+    <section className={cx(styles, "our-services")} aria-labelledby="our-services-title">
+      <div className={cx(styles, "our-services__header")}>
+        <div className={cx(styles, "our-services__heading")}>
+          <p className={cx(styles, "our-services__eyebrow")}><span aria-hidden="true" />Our process</p>
           <h2 id="our-services-title">
             Every step brings your next opportunity <span>into focus.</span>
           </h2>
         </div>
-        <p className="our-services__header-description">
+        <p className={cx(styles, "our-services__header-description")}>
           From choosing a layout to downloading your finished resume, ResuMeUp
           keeps the process clear and manageable.
         </p>
       </div>
 
-      <div className="our-services__carousel" role="region"
+      <div className={cx(styles, "our-services__carousel")} role="region"
         aria-roledescription="carousel" aria-label="Resume building steps">
-        <div className="our-services__stage">
+        <div className={cx(styles, "our-services__stage")}>
           {serviceSteps.map((step, index) => {
             const isActive = index === activeIndex;
             const isPrevious = index === (activeIndex - 1 + totalSteps) % totalSteps;
@@ -91,19 +92,19 @@ const OurServices = () => {
 
             return (
               <article
-                className={"our-services__card our-services__card--" + position}
+                className={cx(styles, "our-services__card our-services__card--" + position)}
                 key={step.number}
                 style={{ "--step-accent": step.accent }}
                 aria-hidden={!isActive}
                 inert={!isActive}
               >
-                <div className="our-services__card-copy">
-                  <p className="our-services__step-label">
+                <div className={cx(styles, "our-services__card-copy")}>
+                  <p className={cx(styles, "our-services__step-label")}>
                     <span>{step.number}</span><span>{step.label}</span>
                   </p>
                   <h3>{step.title}</h3>
-                  <p className="our-services__card-description">{step.description}</p>
-                  <ul className="our-services__points">
+                  <p className={cx(styles, "our-services__card-description")}>{step.description}</p>
+                  <ul className={cx(styles, "our-services__points")}>
                     {step.points.map((point) => (
                       <li key={point}>
                         <FiCheck aria-hidden="true" focusable="false" /><span>{point}</span>
@@ -112,57 +113,57 @@ const OurServices = () => {
                   </ul>
                 </div>
 
-                <div className="our-services__visual" aria-hidden="true">
-                  <div className="our-services__visual-topbar">
-                    <span className="our-services__visual-icon"><StepIcon /></span>
+                <div className={cx(styles, "our-services__visual")} aria-hidden="true">
+                  <div className={cx(styles, "our-services__visual-topbar")}>
+                    <span className={cx(styles, "our-services__visual-icon")}><StepIcon /></span>
                     <div>
                       <span>RESUME WORKSPACE</span>
                       <strong>{step.progressLabel}</strong>
                     </div>
-                    <span className="our-services__visual-status">LIVE</span>
+                    <span className={cx(styles, "our-services__visual-status")}>LIVE</span>
                   </div>
 
-                  <div className="our-services__resume-sheet">
-                    <div className="our-services__profile">
-                      <span className="our-services__avatar"><StepIcon /></span>
+                  <div className={cx(styles, "our-services__resume-sheet")}>
+                    <div className={cx(styles, "our-services__profile")}>
+                      <span className={cx(styles, "our-services__avatar")}><StepIcon /></span>
                       <span>
                         <strong>{step.previewName}</strong>
                         <small>{step.previewRole}</small>
                       </span>
                     </div>
-                    <div className="our-services__preview-rows">
+                    <div className={cx(styles, "our-services__preview-rows")}>
                       {step.previewRows.map(([heading, detail], rowIndex) => (
-                        <div className="our-services__preview-row" key={heading}>
-                          <span className="our-services__preview-number">0{rowIndex + 1}</span>
+                        <div className={cx(styles, "our-services__preview-row")} key={heading}>
+                          <span className={cx(styles, "our-services__preview-number")}>0{rowIndex + 1}</span>
                           <span><strong>{heading}</strong><small>{detail}</small></span>
                           <FiCheck />
                         </div>
                       ))}
                     </div>
-                    <div className="our-services__progress">
+                    <div className={cx(styles, "our-services__progress")}>
                       <span>{step.progressLabel}</span>
                       <div><span style={{ width: step.progress + "%" }} /></div>
                       <strong>{step.progress}%</strong>
                     </div>
                   </div>
-                  <p className="our-services__visual-caption">A little progress, one clear step at a time.</p>
+                  <p className={cx(styles, "our-services__visual-caption")}>A little progress, one clear step at a time.</p>
                 </div>
               </article>
             );
           })}
         </div>
 
-        <div className="our-services__controls">
-          <button type="button" className="our-services__nav-button"
+        <div className={cx(styles, "our-services__controls")}>
+          <button type="button" className={cx(styles, "our-services__nav-button")}
             aria-label="Show previous resume step" onClick={() => showStep(activeIndex - 1)}>
             <FiArrowLeft aria-hidden="true" focusable="false" /><span>Previous</span>
           </button>
 
-          <div className="our-services__pagination" role="group" aria-label="Choose a resume step">
+          <div className={cx(styles, "our-services__pagination")} role="group" aria-label="Choose a resume step">
             {serviceSteps.map((step, index) => (
               <button
                 type="button"
-                className={"our-services__dot-button" + (index === activeIndex ? " is-active" : "")}
+                className={cx(styles, "our-services__dot-button" + (index === activeIndex ? " is-active" : ""))}
                 aria-label={"Go to step " + step.number + ": " + step.title}
                 aria-current={index === activeIndex ? "step" : undefined}
                 key={step.number}
@@ -173,13 +174,13 @@ const OurServices = () => {
             ))}
           </div>
 
-          <button type="button" className="our-services__nav-button"
+          <button type="button" className={cx(styles, "our-services__nav-button")}
             aria-label="Show next resume step" onClick={() => showStep(activeIndex + 1)}>
             <span>Next</span><FiArrowRight aria-hidden="true" focusable="false" />
           </button>
         </div>
 
-        <p className="our-services__announcement" aria-live="polite">
+        <p className={cx(styles, "our-services__announcement")} aria-live="polite">
           Step {activeIndex + 1} of {totalSteps}: {serviceSteps[activeIndex].title}
         </p>
       </div>

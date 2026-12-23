@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import "../styles/logoutConfirmation.css";
+import styles from "../styles/logoutConfirmation.module.css";
+import { cx } from "../utils/classNames";
 
 const LogoutConfirmation = ({ onCancel, onConfirm }) => {
   const cancelButtonRef = useRef(null);
@@ -34,26 +35,26 @@ const LogoutConfirmation = ({ onCancel, onConfirm }) => {
 
   return createPortal(
     <div
-      className="logout-confirmation-overlay"
+      className={cx(styles, "logout-confirmation-overlay")}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCancel();
       }}
     >
       <section
-        className="logout-confirmation-dialog"
+        className={cx(styles, "logout-confirmation-dialog")}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="logout-confirmation-title"
         aria-describedby="logout-confirmation-description"
       >
-        <div className="logout-confirmation-icon" aria-hidden="true">!</div>
+        <div className={cx(styles, "logout-confirmation-icon")} aria-hidden="true">!</div>
         <h2 id="logout-confirmation-title">Log out?</h2>
         <p id="logout-confirmation-description">Are you sure you want to log out of your account?</p>
-        <div className="logout-confirmation-actions">
+        <div className={cx(styles, "logout-confirmation-actions")}>
           <button
             ref={cancelButtonRef}
             type="button"
-            className="logout-confirmation-button logout-confirmation-cancel"
+            className={cx(styles, "logout-confirmation-button logout-confirmation-cancel")}
             onClick={onCancel}
           >
             Cancel
@@ -61,7 +62,7 @@ const LogoutConfirmation = ({ onCancel, onConfirm }) => {
           <button
             ref={confirmButtonRef}
             type="button"
-            className="logout-confirmation-button logout-confirmation-confirm"
+            className={cx(styles, "logout-confirmation-button logout-confirmation-confirm")}
             onClick={onConfirm}
           >
             Log out

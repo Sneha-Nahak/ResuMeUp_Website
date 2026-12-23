@@ -1,7 +1,8 @@
 ﻿import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useContext, useState } from "react";
 import { FaBars, FaChevronDown, FaTimes } from "react-icons/fa";
-import "../styles/navbar.css";
+import styles from "../styles/navbar.module.css";
+import { cx } from "../utils/classNames";
 import { UserContext } from "../context/UserContext";
 import LogoutConfirmation from "./LogoutConfirmation.jsx";
 
@@ -29,55 +30,55 @@ const Navbar = () => {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <nav className={navbarClass}>
-      <div className="navbar-inner">
-      <div className="navbar-logo">
+    <nav className={cx(styles, navbarClass)}>
+      <div className={cx(styles, "navbar-inner")}>
+      <div className={cx(styles, "navbar-logo")}>
         <Link to="/" onClick={closeMenu}>ResuMeUp</Link>
       </div>
 
-      <div className="menu-icon" onClick={toggleMenu}>
+      <div className={cx(styles, "menu-icon")} onClick={toggleMenu}>
         {menuOpen ? <FaTimes /> : <FaBars />}
       </div>
 
-      <ul className={`navbar-links ${menuOpen ? "active" : ""}`}>
+      <ul className={cx(styles, `navbar-links ${menuOpen ? "active" : ""}`)}>
         {user ? (
           <>
             {/* Logged In Links */}
-            <li className="mobile-menu-divider">
+            <li className={cx(styles, "mobile-menu-divider")}>
               <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             </li>
 
           {/* Resources Dropdown (Desktop Only) */}
-            <li className="navbar-dropdown-container desktop-only">
-              <a href="#" className={"dropdown-toggle" + (isResourcesPage ? " active" : "")} aria-haspopup="true" onClick={(e) => e.preventDefault()}>
+            <li className={cx(styles, "navbar-dropdown-container desktop-only")}>
+              <a href="#" className={cx(styles, "dropdown-toggle" + (isResourcesPage ? " active" : ""))} aria-haspopup="true" onClick={(e) => e.preventDefault()}>
                 Resources
-                <FaChevronDown className="dropdown-chevron" aria-hidden="true" />
+                <FaChevronDown className={cx(styles, "dropdown-chevron")} aria-hidden="true" />
               </a>
-              <ul className="dropdown-menu">
+              <ul className={cx(styles, "dropdown-menu")}>
                 <li>
-                  <NavLink to="/templates" onClick={closeMenu} className="dropdown-item">Templates</NavLink>
+                  <NavLink to="/templates" onClick={closeMenu} className={cx(styles, "dropdown-item")}>Templates</NavLink>
                 </li>
                 <li>
-                  <NavLink to="/career-tips" onClick={closeMenu} className="dropdown-item">Career Tips</NavLink>
+                  <NavLink to="/career-tips" onClick={closeMenu} className={cx(styles, "dropdown-item")}>Career Tips</NavLink>
                 </li>
                 <li>
-                  <NavLink to="/blog" onClick={closeMenu} className="dropdown-item">Blog</NavLink>
+                  <NavLink to="/blog" onClick={closeMenu} className={cx(styles, "dropdown-item")}>Blog</NavLink>
                 </li>
               </ul>
             </li>
 
-            <li className="mobile-only">
+            <li className={cx(styles, "mobile-only")}>
               <NavLink to="/templates" onClick={closeMenu}>Templates</NavLink>
             </li>
-            <li className="mobile-only">
+            <li className={cx(styles, "mobile-only")}>
               <NavLink to="/career-tips" onClick={closeMenu}>Career Tips</NavLink>
             </li>
-            <li className="mobile-only">
+            <li className={cx(styles, "mobile-only")}>
               <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
             </li>
-            <li className="mobile-menu-divider"><NavLink to="/dashboard/contact" onClick={closeMenu}>Contact</NavLink></li>
+            <li className={cx(styles, "mobile-menu-divider")}><NavLink to="/dashboard/contact" onClick={closeMenu}>Contact</NavLink></li>
             <li>
-              <button className="logout-btn" onClick={() => { closeMenu(); setLogoutDialogOpen(true); }}>
+              <button className={cx(styles, "logout-btn")} onClick={() => { closeMenu(); setLogoutDialogOpen(true); }}>
                 Logout
               </button>
             </li>
@@ -90,41 +91,41 @@ const Navbar = () => {
             </li>
             
             {/* Resources Dropdown (Desktop Only) */}
-            <li className="navbar-dropdown-container desktop-only">
-              <a href="#" className={"dropdown-toggle" + (isResourcesPage ? " active" : "")} aria-haspopup="true" onClick={(e) => e.preventDefault()}>
+            <li className={cx(styles, "navbar-dropdown-container desktop-only")}>
+              <a href="#" className={cx(styles, "dropdown-toggle" + (isResourcesPage ? " active" : ""))} aria-haspopup="true" onClick={(e) => e.preventDefault()}>
                 Resources
-                <FaChevronDown className="dropdown-chevron" aria-hidden="true" />
+                <FaChevronDown className={cx(styles, "dropdown-chevron")} aria-hidden="true" />
               </a>
-              <ul className="dropdown-menu">
+              <ul className={cx(styles, "dropdown-menu")}>
                 <li>
-                  <NavLink to="/templates" onClick={closeMenu} className="dropdown-item">Templates</NavLink>
+                  <NavLink to="/templates" onClick={closeMenu} className={cx(styles, "dropdown-item")}>Templates</NavLink>
                 </li>
                 <li>
-                  <NavLink to="/career-tips" onClick={closeMenu} className="dropdown-item">Career Tips</NavLink>
+                  <NavLink to="/career-tips" onClick={closeMenu} className={cx(styles, "dropdown-item")}>Career Tips</NavLink>
                 </li>
                 <li>
-                  <NavLink to="/blog" onClick={closeMenu} className="dropdown-item">Blog</NavLink>
+                  <NavLink to="/blog" onClick={closeMenu} className={cx(styles, "dropdown-item")}>Blog</NavLink>
                 </li>
               </ul>
             </li>
             
             {/* Direct Links for Mobile Menu (Mobile Only) */}
-            <li className="mobile-only">
+            <li className={cx(styles, "mobile-only")}>
                 <NavLink to="/templates" onClick={closeMenu}>Templates</NavLink>
             </li>
-            <li className="mobile-only">
+            <li className={cx(styles, "mobile-only")}>
                 <NavLink to="/career-tips" onClick={closeMenu}>Career Tips</NavLink>
             </li>
-            <li className="mobile-only">
+            <li className={cx(styles, "mobile-only")}>
                 <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
             </li>
-            <li className="mobile-menu-divider"><NavLink to="/contact-us" onClick={closeMenu}>Contact</NavLink></li>
+            <li className={cx(styles, "mobile-menu-divider")}><NavLink to="/contact-us" onClick={closeMenu}>Contact</NavLink></li>
 
             <li>
               <NavLink to="/login" onClick={closeMenu}>Login</NavLink>
             </li>
             <li>
-              <NavLink to="/register" onClick={closeMenu} className="register-btn">Register</NavLink>
+              <NavLink to="/register" onClick={closeMenu} className={cx(styles, "register-btn")}>Register</NavLink>
             </li>
           </>
         )}

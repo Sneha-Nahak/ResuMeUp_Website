@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useContext } from "react";
-import "../styles/footer.css";
+import styles from "../styles/footer.module.css";
+import { cx } from "../utils/classNames";
 import { FaLinkedin, FaGithub, FaEnvelope } from "react-icons/fa";
 import { UserContext } from "../context/UserContext";
 
@@ -9,14 +10,14 @@ const Footer = () => {
   const contactPath = user ? "/dashboard/contact" : "/contact-us";
 
   return (
-    <footer className="main-footer">
-      <div className="footer-content">
+    <footer className={cx(styles, "main-footer")}>
+      <div className={cx(styles, "footer-content")}>
         
         {/* Column 1: Brand Info */}
-        <div className="footer-section brand-info">
-          <Link to="/" className="footer-logo">ResuMeUp</Link>
-          <p className="tagline">Crafting your professional future, one resume at a time.</p>
-          <div className="social-links">
+        <div className={cx(styles, "footer-section brand-info")}>
+          <Link to="/" className={cx(styles, "footer-logo")}>ResuMeUp</Link>
+          <p className={cx(styles, "tagline")}>Crafting your professional future, one resume at a time.</p>
+          <div className={cx(styles, "social-links")}>
             <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer"><FaLinkedin /></a>
             <a href="https://github.com" target="_blank" rel="noopener noreferrer"><FaGithub /></a>
             <a href="mailto:support@resmeup.com"><FaEnvelope /></a>
@@ -24,7 +25,7 @@ const Footer = () => {
         </div>
 
         {/* Column 2: Quick Links */}
-        <div className="footer-section">
+        <div className={cx(styles, "footer-section")}>
           <h4>Quick Links</h4>
           <ul>
             <li><Link to="/">Home</Link></li>
@@ -34,7 +35,7 @@ const Footer = () => {
         </div>
 
         {/* Column 3: Resources */}
-        <div className="footer-section">
+        <div className={cx(styles, "footer-section")}>
           <h4>Resources</h4>
           <ul>
             <li><Link to="/templates">Templates</Link></li>
@@ -44,7 +45,7 @@ const Footer = () => {
         </div>
 
         {/* Column 4: Support */}
-        <div className="footer-section">
+        <div className={cx(styles, "footer-section")}>
           <h4>Support</h4>
           <ul>
             <li><Link to="/faq">FAQ</Link></li>
@@ -56,7 +57,7 @@ const Footer = () => {
 
       </div>
 
-      <div className="footer-bottom">
+      <div className={cx(styles, "footer-bottom")}>
         <p>&copy; {new Date().getFullYear()} ResuMeUp. All rights reserved.</p>
       </div>
     </footer>
